@@ -1,4 +1,4 @@
-package com.freesplit
+package com.bedevon.freesplit
 
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate

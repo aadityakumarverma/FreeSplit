@@ -5,6 +5,8 @@ import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { Colors } from './src/theme/Colors';
 import { AuthProvider } from './src/data/auth/AuthContext';
+import { GroupProvider } from './src/data/groups/GroupContext';
+import { ExpenseProvider } from './src/data/expenses/ExpenseContext';
 
 const FreeSplitTheme = {
   ...DarkTheme,
@@ -27,10 +29,14 @@ function App() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <StatusBar barStyle="light-content" />
-        <NavigationContainer theme={FreeSplitTheme}>
-          <AppNavigator />
-        </NavigationContainer>
+        <GroupProvider>
+          <ExpenseProvider>
+            <StatusBar barStyle="light-content" />
+            <NavigationContainer theme={FreeSplitTheme}>
+              <AppNavigator />
+            </NavigationContainer>
+          </ExpenseProvider>
+        </GroupProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

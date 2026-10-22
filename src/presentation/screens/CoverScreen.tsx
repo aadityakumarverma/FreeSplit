@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Animated,
   TouchableOpacity,
+  BackHandler,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -26,6 +27,12 @@ export const CoverScreen: React.FC = () => {
 
   // Staggered pulsing loader loop
   useEffect(() => {
+    // Disable Android hardware back press during splash screen
+    const backHandler = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => true,
+    );
+
     const createDotAnimation = (anim: Animated.Value, delay: number) => {
       return Animated.loop(
         Animated.sequence([
@@ -53,9 +60,9 @@ export const CoverScreen: React.FC = () => {
     anim2.start();
     anim3.start();
 
-    // Auto-navigate to Onboarding after loader completes initial cycle
+    // Auto-navigate and replace splash screen so it is removed from the navigation stack
     const timer = setTimeout(() => {
-      navigation.navigate('Onboarding');
+      navigation.replace('Onboarding');
     }, 2500);
 
     return () => {
@@ -63,11 +70,12 @@ export const CoverScreen: React.FC = () => {
       anim2.stop();
       anim3.stop();
       clearTimeout(timer);
+      backHandler.remove();
     };
   }, [dot1Anim, dot2Anim, dot3Anim, navigation]);
 
   const handlePress = () => {
-    navigation.navigate('Onboarding');
+    navigation.replace('Onboarding');
   };
 
   return (
@@ -89,9 +97,7 @@ export const CoverScreen: React.FC = () => {
         </Text>
 
         {/* Tagline */}
-        <Text style={styles.tagline}>
-          SPLIT SMARTER. SETTLE SIMPLER.
-        </Text>
+        <Text style={styles.tagline}>SPLIT SMARTER. SETTLE SIMPLER.</Text>
 
         {/* Technical Specification Box */}
         <View style={styles.techBox}>

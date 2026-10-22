@@ -1,8 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
+  Animated,
+  TouchableOpacity,
+  useWindowDimensions,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
 } from 'react-native';
 import Svg, { Circle, Line } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,104 +25,263 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Onboarding'
 export const OnboardingScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const { signInWithGoogle, isLoading } = useAuth();
   const [currentStep, setCurrentStep] = useState(0);
 
+  const scrollX = useRef(new Animated.Value(0)).current;
+  const scrollViewRef = useRef<any>(null);
+
+  const slides = [
+    {
+      id: 0,
+      visual: <ScreenOneVisual />,
+      techLabel: 'FINANCIAL NETWORK INITIALIZING...',
+      heading: 'Split smarter.',
+      subheading: 'One command center for every shared expense.',
+    },
+    {
+      id: 1,
+      visual: <ScreenTwoVisual />,
+      techLabel: 'TRANSPARENT BALANCE FLOWS',
+      heading: 'Know who owes whom.',
+      subheading:
+        'FreeSplit keeps every shared payment clear, transparent and easy to understand.',
+    },
+    {
+      id: 2,
+      visual: <ScreenThreeVisual />,
+      techLabel: 'DEBT MINIMIZATION ENGINE',
+      heading: 'Settle with less effort.',
+      subheading:
+        'FreeSplit optimizes group balances so fewer payments are needed.',
+    },
+  ];
+
+  const handleScroll = Animated.event(
+    [{ nativeEvent: { contentOffset: { x: scrollX } } }],
+    {
+      useNativeDriver: false,
+      listener: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+        const offset = event.nativeEvent.contentOffset.x;
+        const page = Math.round(offset / width);
+        if (page !== currentStep && page >= 0 && page <= 2) {
+          setCurrentStep(page);
+        }
+      },
+    },
+  );
+
+  const handleMomentumScrollEnd = (
+    event: NativeSyntheticEvent<NativeScrollEvent>,
+  ) => {
+    const offset = event.nativeEvent.contentOffset.x;
+    const page = Math.round(offset / width);
+    if (page >= 0 && page <= 2) {
+      setCurrentStep(page);
+    }
+  };
+
   const handleNext = () => {
     if (currentStep < 2) {
-      setCurrentStep(currentStep + 1);
+      const nextStep = currentStep + 1;
+      scrollViewRef.current?.scrollTo({
+        x: nextStep * width,
+        animated: true,
+      });
+      setCurrentStep(nextStep);
     }
+  };
+
+  const handleSkip = () => {
+    scrollViewRef.current?.scrollTo({
+      x: 2 * width,
+      animated: true,
+    });
+    setCurrentStep(2);
+  };
+
+  const handleDotPress = (index: number) => {
+    scrollViewRef.current?.scrollTo({
+      x: index * width,
+      animated: true,
+    });
+    setCurrentStep(index);
   };
 
   const handleGoogleLogin = async () => {
     await signInWithGoogle();
-    navigation.navigate('Home');
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Home' }],
+    });
   };
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        {
+          paddingTop: Math.max(insets.top + 8, 16),
+          paddingBottom: Math.max(insets.bottom + 16, 28),
+        },
+      ]}
+    >
       {/* Animated Moving Particles Background */}
       <ParticleBackground nodeCount={14} />
 
-      <View
-        style={[
-          styles.contentWrapper,
-          {
-            paddingTop: Math.max(insets.top + 10, 24),
-            paddingBottom: Math.max(insets.bottom + 16, 28),
-          },
-        ]}
+      {/* Top Bar with Brand & Skip Option */}
+      <View style={styles.topBar}>
+        <View style={styles.brandRow}>
+          <Text style={styles.topBrandText}>
+            FREE<Text style={styles.topBrandAccent}>SPLIT</Text>
+          </Text>
+        </View>
+        {currentStep < 2 && (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={handleSkip}
+            style={styles.skipButton}
+          >
+            <Text style={styles.skipText}>SKIP</Text>
+          </TouchableOpacity>
+        )}
+      </View>
+
+      {/* Horizontal Swipeable & Slide-Animated Pages */}
+      <Animated.ScrollView
+        ref={scrollViewRef}
+        horizontal
+        pagingEnabled
+        showsHorizontalScrollIndicator={false}
+        bounces={false}
+        scrollEventThrottle={16}
+        onScroll={handleScroll}
+        onMomentumScrollEnd={handleMomentumScrollEnd}
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
       >
-        {/* Visual Graphic Area */}
-        <View style={styles.visualContainer}>
-          {currentStep === 0 && <ScreenOneVisual />}
-          {currentStep === 1 && <ScreenTwoVisual />}
-          {currentStep === 2 && <ScreenThreeVisual />}
-        </View>
+        {slides.map((slide, idx) => {
+          const inputRange = [
+            (idx - 1) * width,
+            idx * width,
+            (idx + 1) * width,
+          ];
 
-        {/* Text and Actions Section */}
-        <View style={styles.bottomSection}>
-          {/* Tech Status Label (only on Screen 1) */}
-          {currentStep === 0 && (
-            <View style={styles.techLabelRow}>
-              <Text style={styles.cyanBullet}>●</Text>
-              <Text style={styles.techLabelText}>
-                FINANCIAL NETWORK INITIALIZING...
-              </Text>
-            </View>
-          )}
+          const visualScale = scrollX.interpolate({
+            inputRange,
+            outputRange: [0.88, 1, 0.88],
+            extrapolate: 'clamp',
+          });
 
-          {/* Heading */}
-          <Text style={styles.heading}>
-            {currentStep === 0 && 'Split smarter.'}
-            {currentStep === 1 && 'Know who owes whom.'}
-            {currentStep === 2 && 'Settle with less effort.'}
-          </Text>
+          const visualOpacity = scrollX.interpolate({
+            inputRange,
+            outputRange: [0.35, 1, 0.35],
+            extrapolate: 'clamp',
+          });
 
-          {/* Subheading */}
-          <Text style={styles.subheading}>
-            {currentStep === 0 &&
-              'One command center for every shared expense.'}
-            {currentStep === 1 &&
-              'FreeSplit keeps every shared payment clear, transparent and easy to understand.'}
-            {currentStep === 2 &&
-              'FreeSplit optimizes group balances so fewer payments are needed.'}
-          </Text>
+          const textTranslateY = scrollX.interpolate({
+            inputRange,
+            outputRange: [12, 0, 12],
+            extrapolate: 'clamp',
+          });
 
-          {/* Progress Indicators */}
-          <View style={styles.dotsContainer}>
-            {[0, 1, 2].map((idx) => (
-              <View
-                key={idx}
+          return (
+            <View key={slide.id} style={[styles.slide, { width }]}>
+              {/* Visual Graphic Area with Scale & Fade Parallax */}
+              <Animated.View
                 style={[
-                  styles.dot,
-                  currentStep === idx ? styles.activeDot : styles.inactiveDot,
+                  styles.visualContainer,
+                  {
+                    transform: [{ scale: visualScale }],
+                    opacity: visualOpacity,
+                  },
                 ]}
-              />
-            ))}
-          </View>
+              >
+                {slide.visual}
+              </Animated.View>
 
-          {/* Action Buttons: Screen 1 & 2 use NEXT / GET STARTED; Screen 3 uses GOOGLE LOGIN */}
-          {currentStep < 2 ? (
-            <Button
-              title={currentStep === 0 ? 'GET STARTED' : 'NEXT'}
-              variant="primary"
-              size="lg"
-              onPress={handleNext}
-              style={styles.actionButton}
-            />
-          ) : (
-            <Button
-              title="CONTINUE WITH GOOGLE"
-              icon={<GoogleIcon size={18} />}
-              variant="gradient"
-              size="lg"
-              loading={isLoading}
-              onPress={handleGoogleLogin}
-              style={styles.actionButton}
-            />
-          )}
+              {/* Text and Description Section */}
+              <Animated.View
+                style={[
+                  styles.slideTextContainer,
+                  {
+                    transform: [{ translateY: textTranslateY }],
+                  },
+                ]}
+              >
+                {slide.techLabel && (
+                  <View style={styles.techLabelRow}>
+                    <Text style={styles.cyanBullet}>●</Text>
+                    <Text style={styles.techLabelText}>{slide.techLabel}</Text>
+                  </View>
+                )}
+
+                <Text style={styles.heading}>{slide.heading}</Text>
+                <Text style={styles.subheading}>{slide.subheading}</Text>
+              </Animated.View>
+            </View>
+          );
+        })}
+      </Animated.ScrollView>
+
+      {/* Persistent Bottom Footer with Dynamic Morphing Progress Dots & Action Button */}
+      <View style={styles.footerSection}>
+        <View style={styles.dotsContainer}>
+          {[0, 1, 2].map((idx) => {
+            const dotWidth = scrollX.interpolate({
+              inputRange: [(idx - 1) * width, idx * width, (idx + 1) * width],
+              outputRange: [6, 24, 6],
+              extrapolate: 'clamp',
+            });
+            const dotOpacity = scrollX.interpolate({
+              inputRange: [(idx - 1) * width, idx * width, (idx + 1) * width],
+              outputRange: [0.3, 1, 0.3],
+              extrapolate: 'clamp',
+            });
+
+            return (
+              <TouchableOpacity
+                key={idx}
+                activeOpacity={0.7}
+                onPress={() => handleDotPress(idx)}
+                hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
+              >
+                <Animated.View
+                  style={[
+                    styles.dot,
+                    {
+                      width: dotWidth,
+                      opacity: dotOpacity,
+                      backgroundColor: '#00D9FF',
+                    },
+                  ]}
+                />
+              </TouchableOpacity>
+            );
+          })}
         </View>
+
+        {/* Action Buttons: Screen 1 & 2 use NEXT / GET STARTED; Screen 3 uses GOOGLE LOGIN */}
+        {currentStep < 2 ? (
+          <Button
+            title={currentStep === 0 ? 'GET STARTED' : 'NEXT'}
+            variant="primary"
+            size="lg"
+            onPress={handleNext}
+            style={styles.actionButton}
+          />
+        ) : (
+          <Button
+            title="CONTINUE WITH GOOGLE"
+            icon={<GoogleIcon size={18} />}
+            variant="gradient"
+            size="lg"
+            loading={isLoading}
+            onPress={handleGoogleLogin}
+            style={styles.actionButton}
+          />
+        )}
       </View>
     </View>
   );
@@ -318,8 +482,52 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#02060B',
+    justifyContent: 'space-between',
   },
-  contentWrapper: {
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 24,
+    paddingBottom: 4,
+    zIndex: 10,
+  },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  topBrandText: {
+    fontFamily: Typography.family.display,
+    fontSize: 15,
+    fontWeight: '800',
+    color: '#F4F8FC',
+    letterSpacing: 1.5,
+  },
+  topBrandAccent: {
+    color: '#00D9FF',
+  },
+  skipButton: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 6,
+    backgroundColor: 'rgba(0, 217, 255, 0.08)',
+    borderColor: 'rgba(0, 217, 255, 0.25)',
+    borderWidth: 1,
+  },
+  skipText: {
+    fontFamily: Typography.family.mono,
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#00D9FF',
+    letterSpacing: 1.5,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    alignItems: 'stretch',
+  },
+  slide: {
     flex: 1,
     paddingHorizontal: 24,
     justifyContent: 'space-between',
@@ -330,13 +538,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
   },
-  bottomSection: {
-    paddingBottom: 4,
+  slideTextContainer: {
+    paddingBottom: 14,
+  },
+  footerSection: {
+    paddingHorizontal: 24,
+    paddingTop: 8,
   },
   techLabelRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
   },
   cyanBullet: {
     color: '#00D9FF',
@@ -364,7 +576,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#8A98A8',
     lineHeight: 20,
-    marginBottom: 20,
   },
   dotsContainer: {
     flexDirection: 'row',
@@ -375,14 +586,6 @@ const styles = StyleSheet.create({
   dot: {
     height: 3.5,
     borderRadius: 2,
-  },
-  activeDot: {
-    width: 24,
-    backgroundColor: '#00D9FF',
-  },
-  inactiveDot: {
-    width: 6,
-    backgroundColor: 'rgba(18, 48, 67, 0.9)',
   },
   actionButton: {
     marginBottom: 4,

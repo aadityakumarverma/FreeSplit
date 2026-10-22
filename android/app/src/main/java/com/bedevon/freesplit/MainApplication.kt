@@ -1,4 +1,4 @@
-package com.freesplit
+package com.bedevon.freesplit
 
 import android.app.Application
 import com.facebook.react.PackageList
