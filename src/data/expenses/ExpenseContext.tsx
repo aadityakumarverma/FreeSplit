@@ -13,7 +13,7 @@ import {
 } from '../../domain/models/Expense';
 import { Group } from '../../domain/models/Group';
 import { IExpenseRepository } from '../../domain/repositories/ExpenseRepository';
-import { expenseRepositoryInstance } from '../repositories/LocalExpenseRepository';
+import { remoteExpenseRepositoryInstance } from '../repositories/RemoteExpenseRepository';
 import {
   BalanceCalculator,
   GroupBalanceSummary,
@@ -81,7 +81,7 @@ interface ExpenseProviderProps {
 
 export const ExpenseProvider: React.FC<ExpenseProviderProps> = ({
   children,
-  repository = expenseRepositoryInstance,
+  repository = remoteExpenseRepositoryInstance,
 }) => {
   const { user } = useAuth();
   const currentUserId = user?.email || 'current_user';

@@ -7,6 +7,7 @@ import { Colors } from './src/theme/Colors';
 import { AuthProvider } from './src/data/auth/AuthContext';
 import { GroupProvider } from './src/data/groups/GroupContext';
 import { ExpenseProvider } from './src/data/expenses/ExpenseContext';
+import { NotificationManager } from './src/data/notifications/NotificationManager';
 
 const FreeSplitTheme = {
   ...DarkTheme,
@@ -24,6 +25,13 @@ const FreeSplitTheme = {
 function App() {
   useEffect(() => {
     StatusBar.setBarStyle('light-content', true);
+
+    // Initialize Push Notification Listeners
+    NotificationManager.setupNotificationListeners();
+
+    return () => {
+      NotificationManager.cleanupListeners();
+    };
   }, []);
 
   return (

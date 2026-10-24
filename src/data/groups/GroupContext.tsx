@@ -6,10 +6,8 @@ import React, {
   useCallback,
 } from 'react';
 import { Group, CreateGroupDto } from '../../domain/models/Group';
-import {
-  IGroupRepository,
-} from '../../domain/repositories/GroupRepository';
-import { groupRepositoryInstance } from '../repositories/LocalGroupRepository';
+import { IGroupRepository } from '../../domain/repositories/GroupRepository';
+import { remoteGroupRepositoryInstance } from '../repositories/RemoteGroupRepository';
 import { useAuth } from '../auth/AuthContext';
 
 interface GroupContextType {
@@ -45,7 +43,7 @@ interface GroupProviderProps {
 
 export const GroupProvider: React.FC<GroupProviderProps> = ({
   children,
-  repository = groupRepositoryInstance,
+  repository = remoteGroupRepositoryInstance,
 }) => {
   const { user } = useAuth();
   const [groups, setGroups] = useState<Group[]>([]);
