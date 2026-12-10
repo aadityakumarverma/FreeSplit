@@ -15,6 +15,8 @@ export type GroupVisibility = 'PRIVATE' | 'INVITE_ONLY';
 
 export type MemberRole = 'OWNER' | 'ADMIN' | 'MEMBER';
 
+export type SyncStatus = 'LOCAL_ONLY' | 'PENDING' | 'SYNCED' | 'FAILED';
+
 export interface GroupMember {
   id: string;
   name: string;
@@ -47,6 +49,8 @@ export interface Group {
   updatedAt: string;
   totalExpenses?: number;
   userBalance?: number;
+  clientId?: string;
+  syncStatus?: SyncStatus;
 }
 
 export interface CreateGroupDto {

@@ -64,10 +64,10 @@ export const useCreateGroup = (): UseCreateGroupReturn => {
 
   const ownerMember: GroupMember = useMemo(
     () => ({
-      id: user?.email || 'owner_user',
+      id: user?.id || 'current_user',
       name: user?.name || 'You',
-      email: user?.email || 'aaditya@example.com',
-      avatar: user?.avatar || 'A',
+      email: user?.email,
+      avatar: user?.avatar || 'Y',
       role: 'OWNER',
       joinedAt: new Date().toISOString(),
     }),

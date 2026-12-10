@@ -35,6 +35,7 @@ export interface IGroup extends Document {
   currency: CurrencyCode;
   currencySymbol: string;
   icon: string;
+  clientId?: string;
   ownerId: Types.ObjectId;
   members: IGroupMember[];
   settings: IGroupSettings;
@@ -73,6 +74,7 @@ const GroupSchema = new Schema<IGroup>(
     currency: { type: String, enum: CURRENCIES, default: 'INR' },
     currencySymbol: { type: String, default: '₹' },
     icon: { type: String, default: '💰' },
+    clientId: { type: String, trim: true },
     ownerId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     members: { type: [GroupMemberSchema], default: [] },
     settings: { type: GroupSettingsSchema, default: () => ({}) },
@@ -82,5 +84,9 @@ const GroupSchema = new Schema<IGroup>(
 
 // Index to quickly find groups a user belongs to
 GroupSchema.index({ 'members.userId': 1 });
+GroupSchema.index(
+  { ownerId: 1, clientId: 1 },
+  { unique: true, partialFilterExpression: { clientId: { $type: 'string' } } }
+);
 
 export const Group = model<IGroup>('Group', GroupSchema);

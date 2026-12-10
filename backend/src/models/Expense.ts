@@ -31,6 +31,7 @@ export interface IExpense extends Document {
   splits: IExpenseSplit[];
   date: Date;
   notes?: string;
+  clientId?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -61,8 +62,14 @@ const ExpenseSchema = new Schema<IExpense>(
     splits: { type: [ExpenseSplitSchema], required: true },
     date: { type: Date, default: Date.now },
     notes: { type: String, trim: true },
+    clientId: { type: String, trim: true },
   },
   { timestamps: true }
+);
+
+ExpenseSchema.index(
+  { groupId: 1, clientId: 1 },
+  { unique: true, partialFilterExpression: { clientId: { $type: 'string' } } }
 );
 
 export const Expense = model<IExpense>('Expense', ExpenseSchema);

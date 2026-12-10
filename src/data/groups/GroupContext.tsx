@@ -9,6 +9,7 @@ import { Group, CreateGroupDto } from '../../domain/models/Group';
 import { IGroupRepository } from '../../domain/repositories/GroupRepository';
 import { remoteGroupRepositoryInstance } from '../repositories/RemoteGroupRepository';
 import { useAuth } from '../auth/AuthContext';
+import { SyncEngine } from '../sync/SyncEngine';
 
 interface GroupContextType {
   groups: Group[];
@@ -54,6 +55,7 @@ export const GroupProvider: React.FC<GroupProviderProps> = ({
     try {
       setIsLoading(true);
       setError(null);
+      await SyncEngine.syncNow(true).catch(() => {});
       const loaded = await repository.getGroups();
       setGroups(loaded);
     } catch (err) {
@@ -66,12 +68,16 @@ export const GroupProvider: React.FC<GroupProviderProps> = ({
 
   useEffect(() => {
     refreshGroups();
-  }, [refreshGroups]);
+    const unsubscribe = SyncEngine.subscribeDataChanged(() => {
+      repository.getGroups().then(setGroups).catch(() => {});
+    });
+    return unsubscribe;
+  }, [refreshGroups, repository]);
 
   const createGroup = async (dto: CreateGroupDto): Promise<Group> => {
     try {
       setError(null);
-      const ownerId = user?.email || 'current_user';
+      const ownerId = user?.id || 'current_user';
       const created = await repository.createGroup(dto, ownerId);
       // Immediately update local state so Home screen has the group without delay
       setGroups((prev) => [created, ...prev.filter((g) => g.id !== created.id)]);
@@ -101,7 +107,7 @@ export const GroupProvider: React.FC<GroupProviderProps> = ({
 
   const getGroupById = useCallback(
     (id: string): Group | undefined => {
-      return groups.find((g) => g.id === id);
+      return groups.find((g) => g.id === id || g.clientId === id);
     },
     [groups]
   );

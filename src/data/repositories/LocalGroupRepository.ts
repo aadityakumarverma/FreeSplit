@@ -8,9 +8,19 @@ import {
 } from '../../domain/models/Group';
 
 const STORAGE_KEY = '@freesplit_groups_v1';
+const GUEST_IDS = new Set(['current_user', 'owner_user', 'guest_local']);
 
 export class LocalGroupRepository implements IGroupRepository {
   private inMemoryCache: Group[] | null = null;
+
+  private async persist(groups: Group[]): Promise<void> {
+    this.inMemoryCache = groups;
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
+  }
+
+  invalidateCache(): void {
+    this.inMemoryCache = null;
+  }
 
   async getGroups(): Promise<Group[]> {
     try {
@@ -57,6 +67,8 @@ export class LocalGroupRepository implements IGroupRepository {
 
       const newGroup: Group = {
         id: newGroupId,
+        clientId: newGroupId,
+        syncStatus: 'LOCAL_ONLY',
         name: dto.name.trim(),
         description: dto.description?.trim() || undefined,
         type: dto.type,
@@ -75,8 +87,7 @@ export class LocalGroupRepository implements IGroupRepository {
       const existing = await this.getGroups();
       const updated = [newGroup, ...existing];
 
-      this.inMemoryCache = updated;
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      await this.persist(updated);
 
       return { ...newGroup };
     } catch (error) {
@@ -100,8 +111,7 @@ export class LocalGroupRepository implements IGroupRepository {
     };
 
     groups[index] = updatedGroup;
-    this.inMemoryCache = groups;
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
+    await this.persist(groups);
 
     return { ...updatedGroup };
   }
@@ -109,8 +119,87 @@ export class LocalGroupRepository implements IGroupRepository {
   async deleteGroup(id: string): Promise<void> {
     const groups = await this.getGroups();
     const filtered = groups.filter((g) => g.id !== id);
-    this.inMemoryCache = filtered;
-    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(filtered));
+    await this.persist(filtered);
+  }
+
+  async saveGroupRecord(group: Group): Promise<void> {
+    const groups = await this.getGroups();
+    const idx = groups.findIndex(
+      (g) => g.id === group.id || (group.clientId && g.clientId === group.clientId)
+    );
+    const next = [...groups];
+    if (idx !== -1) {
+      next[idx] = group;
+    } else {
+      next.unshift(group);
+    }
+    await this.persist(next);
+  }
+
+  /**
+   * Reconciles local groups with a fresh cloud snapshot while keeping unsynced local groups.
+   */
+  async reconcileWithRemote(
+    remoteGroups: Group[],
+    groupIdMap: Record<string, string>,
+    pendingDeleteIds: Set<string>
+  ): Promise<Group[]> {
+    const localGroups = await this.getGroups();
+    const remoteById = new Map<string, Group>();
+    remoteGroups.forEach((rg) => {
+      remoteById.set(rg.id, { ...rg, syncStatus: 'SYNCED' });
+    });
+
+    const unsyncedLocal = localGroups.filter((lg) => {
+      if (pendingDeleteIds.has(lg.id)) return false;
+      const mappedId = groupIdMap[lg.id] || lg.id;
+      if (remoteById.has(mappedId)) return false;
+      return lg.syncStatus !== 'SYNCED';
+    });
+
+    const merged = [
+      ...unsyncedLocal,
+      ...Array.from(remoteById.values()).filter((rg) => !pendingDeleteIds.has(rg.id)),
+    ];
+    merged.sort(
+      (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    );
+
+    await this.persist(merged);
+    return merged;
+  }
+
+  /**
+   * Remaps guest placeholder owner/member IDs to the newly signed-in user ID.
+   */
+  async remapGuestUser(userId: string, userName?: string, userEmail?: string): Promise<void> {
+    const groups = await this.getGroups();
+    let changed = false;
+    const updated = groups.map((g) => {
+      const ownerNeedsUpdate = GUEST_IDS.has(g.ownerId);
+      const nextMembers = g.members.map((m) => {
+        if (GUEST_IDS.has(m.id)) {
+          changed = true;
+          return {
+            ...m,
+            id: userId,
+            name: userName || m.name,
+            email: userEmail || m.email,
+          };
+        }
+        return m;
+      });
+      if (ownerNeedsUpdate) changed = true;
+      return {
+        ...g,
+        ownerId: ownerNeedsUpdate ? userId : g.ownerId,
+        members: nextMembers,
+      };
+    });
+
+    if (changed) {
+      await this.persist(updated);
+    }
   }
 }
 

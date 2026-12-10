@@ -15,10 +15,10 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Typography } from '../../theme/Typography';
 import { Button } from '../components/common/Button';
-import { GoogleIcon } from '../components/common/GoogleIcon';
 import { ParticleBackground } from '../components/common/ParticleBackground';
 import { RootStackParamList } from '../../navigation/AppNavigator';
-import { useAuth } from '../../data/auth/AuthContext';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { STORAGE_KEYS } from '../../data/api/apiClient';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Onboarding'>;
 
@@ -26,7 +26,6 @@ export const OnboardingScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const { signInWithGoogle, isLoading } = useAuth();
   const [currentStep, setCurrentStep] = useState(0);
 
   const scrollX = useRef(new Animated.Value(0)).current;
@@ -109,8 +108,12 @@ export const OnboardingScreen: React.FC = () => {
     setCurrentStep(index);
   };
 
-  const handleGoogleLogin = async () => {
-    await signInWithGoogle();
+  const handleContinue = async () => {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEYS.ONBOARDING_DONE, 'true');
+    } catch {
+      // Ignore storage write failures
+    }
     navigation.reset({
       index: 0,
       routes: [{ name: 'Home' }],
@@ -262,7 +265,7 @@ export const OnboardingScreen: React.FC = () => {
           })}
         </View>
 
-        {/* Action Buttons: Screen 1 & 2 use NEXT / GET STARTED; Screen 3 uses GOOGLE LOGIN */}
+        {/* Action Buttons: Screen 1 & 2 use NEXT / GET STARTED; Screen 3 uses CONTINUE */}
         {currentStep < 2 ? (
           <Button
             title={currentStep === 0 ? 'GET STARTED' : 'NEXT'}
@@ -273,12 +276,10 @@ export const OnboardingScreen: React.FC = () => {
           />
         ) : (
           <Button
-            title="CONTINUE WITH GOOGLE"
-            icon={<GoogleIcon size={18} />}
+            title="CONTINUE"
             variant="gradient"
             size="lg"
-            loading={isLoading}
-            onPress={handleGoogleLogin}
+            onPress={handleContinue}
             style={styles.actionButton}
           />
         )}

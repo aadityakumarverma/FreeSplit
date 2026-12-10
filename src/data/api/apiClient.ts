@@ -1,4 +1,4 @@
-import axios, { AxiosRequestConfig, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { API_CONFIG } from '../../config/api.config';
 
@@ -7,6 +7,10 @@ export const STORAGE_KEYS = {
   REFRESH_TOKEN: 'freesplit_refresh_token',
   USER_PROFILE: 'freesplit_user_profile',
   FCM_TOKEN: 'freesplit_fcm_token',
+  ONBOARDING_DONE: 'freesplit_onboarding_done',
+  SYNC_QUEUE: '@freesplit_sync_queue_v1',
+  SYNC_ID_MAP: '@freesplit_sync_id_map_v1',
+  LAST_SYNCED_AT: '@freesplit_last_synced_at_v1',
 };
 
 export const apiClient = axios.create({

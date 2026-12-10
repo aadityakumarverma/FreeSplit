@@ -1,4 +1,4 @@
-import { CurrencyCode } from './Group';
+import { CurrencyCode, SyncStatus } from './Group';
 
 export type SplitType = 'EQUAL' | 'EXACT' | 'PERCENTAGE' | 'SHARES';
 
@@ -59,6 +59,8 @@ export interface Expense {
   notes?: string;
   createdAt: string;
   updatedAt: string;
+  clientId?: string;
+  syncStatus?: SyncStatus;
 }
 
 export interface CreateExpenseDto {
@@ -91,6 +93,8 @@ export interface Settlement {
   paymentMethod: PaymentMethod;
   notes?: string;
   createdAt: string;
+  clientId?: string;
+  syncStatus?: SyncStatus;
 }
 
 export interface CreateSettlementDto {

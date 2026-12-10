@@ -15,6 +15,8 @@ import { StatusBadge } from './StatusBadge';
 import { useAuth } from '../../../data/auth/AuthContext';
 import { useGroups } from '../../../data/groups/GroupContext';
 import { useExpenses } from '../../../data/expenses/ExpenseContext';
+import { useSync } from '../../../data/sync/SyncContext';
+import { GoogleIcon } from './GoogleIcon';
 
 interface ProfileModalProps {
   visible: boolean;
@@ -25,33 +27,50 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   visible,
   onClose,
 }) => {
-  const { user, signOut } = useAuth();
+  const { user, isAuthenticated, isLoading: isAuthLoading, signInWithGoogle, signOut } =
+    useAuth();
   const { groups } = useGroups();
   const { getOverallMetrics } = useExpenses();
+  const { pendingCount, isOnline, isSyncing, syncNow } = useSync();
 
   const metrics = getOverallMetrics(groups);
 
   const handleSignOut = () => {
-    Alert.alert(
-      'Sign Out',
-      'Are you sure you want to sign out from FreeSplit?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Sign Out',
-          style: 'destructive',
-          onPress: async () => {
-            await signOut();
-            onClose();
-          },
+    const warning =
+      pendingCount > 0
+        ? `You have ${pendingCount} unsynced offline ${pendingCount === 1 ? 'entry' : 'entries'}. Signing out keeps local data on this device until you sign in again.`
+        : 'Are you sure you want to sign out from FreeSplit?';
+    Alert.alert('Sign Out', warning, [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Sign Out',
+        style: 'destructive',
+        onPress: async () => {
+          await signOut();
+          onClose();
         },
-      ]
-    );
+      },
+    ]);
   };
 
-  const displayName = user?.name || 'Aaditya Verma';
-  const displayEmail = user?.email || 'aaditya@example.com';
-  const displayAvatar = user?.avatar || displayName.charAt(0).toUpperCase();
+  const handleSignIn = async () => {
+    const ok = await signInWithGoogle();
+    if (ok) {
+      onClose();
+    }
+  };
+
+  const displayName = isAuthenticated && user?.name ? user.name : 'Guest User';
+  const displayEmail =
+    isAuthenticated && user?.email
+      ? user.email
+      : 'Local Device Storage • Not backed up';
+  const displayAvatar =
+    isAuthenticated && user?.avatar
+      ? user.avatar.length > 2
+        ? displayName.charAt(0).toUpperCase()
+        : user.avatar
+      : 'G';
 
   const isPos = metrics.netBalance > 0.009;
   const isNeg = metrics.netBalance < -0.009;
@@ -96,7 +115,20 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                 <Text style={styles.userName}>{displayName}</Text>
                 <Text style={styles.userEmail}>{displayEmail}</Text>
                 <View style={styles.statusBadgeWrapper}>
-                  <StatusBadge status="synced" label="VERIFIED OPERATOR" />
+                  {isAuthenticated ? (
+                    <StatusBadge
+                      status={pendingCount > 0 ? 'pending' : 'synced'}
+                      label={
+                        pendingCount > 0
+                          ? `${pendingCount} PENDING SYNC`
+                          : isOnline
+                          ? 'VERIFIED & SYNCED'
+                          : 'VERIFIED (OFFLINE)'
+                      }
+                    />
+                  ) : (
+                    <StatusBadge status="pending" label="GUEST // LOCAL ONLY" />
+                  )}
                 </View>
               </View>
             </View>
@@ -139,14 +171,37 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             <Text style={styles.appInfoText}>Debt Optimization: Active</Text>
           </View>
 
-          {/* Sign Out Button */}
-          <Button
-            title="SIGN OUT"
-            variant="danger"
-            size="default"
-            onPress={handleSignOut}
-            style={styles.signOutBtn}
-          />
+          {/* Auth / Sync Action Button */}
+          {isAuthenticated ? (
+            <View style={styles.authActionsCol}>
+              {pendingCount > 0 && isOnline && (
+                <Button
+                  title={isSyncing ? 'SYNCING...' : `SYNC ${pendingCount} PENDING`}
+                  variant="primary"
+                  size="default"
+                  loading={isSyncing}
+                  onPress={() => syncNow(true)}
+                />
+              )}
+              <Button
+                title="SIGN OUT"
+                variant="danger"
+                size="default"
+                onPress={handleSignOut}
+                style={styles.signOutBtn}
+              />
+            </View>
+          ) : (
+            <Button
+              title="SIGN IN WITH GOOGLE TO SECURE DATA"
+              icon={<GoogleIcon size={16} />}
+              variant="gradient"
+              size="default"
+              loading={isAuthLoading}
+              onPress={handleSignIn}
+              style={styles.signOutBtn}
+            />
+          )}
         </View>
       </View>
     </Modal>
@@ -312,5 +367,8 @@ const styles = StyleSheet.create({
   },
   signOutBtn: {
     width: '100%',
+  },
+  authActionsCol: {
+    gap: 8,
   },
 });

@@ -1,115 +1,74 @@
 import { IGroupRepository } from '../../domain/repositories/GroupRepository';
 import { Group, CreateGroupDto } from '../../domain/models/Group';
-import { apiClient } from '../api/apiClient';
-import { LocalGroupRepository } from './LocalGroupRepository';
+import { groupRepositoryInstance } from './LocalGroupRepository';
+import { expenseRepositoryInstance } from './LocalExpenseRepository';
+import { SyncQueueStorage } from '../sync/SyncQueueStorage';
+import { SyncEngine } from '../sync/SyncEngine';
 
 export class RemoteGroupRepository implements IGroupRepository {
-  private localRepo = new LocalGroupRepository();
-
-  private mapToDomain(doc: any): Group {
-    return {
-      id: doc._id?.toString() || doc.id,
-      name: doc.name,
-      description: doc.description,
-      type: doc.type || 'OTHER',
-      currency: doc.currency || 'INR',
-      currencySymbol: doc.currencySymbol || '₹',
-      icon: doc.icon || '💰',
-      ownerId: doc.ownerId?.toString() || doc.ownerId,
-      members: (doc.members || []).map((m: any) => ({
-        id: (m.userId || m.id || m._id)?.toString(),
-        name: m.name,
-        email: m.email,
-        avatar: m.avatar || m.name?.charAt(0).toUpperCase(),
-        role: m.role || 'MEMBER',
-        joinedAt:
-          typeof m.joinedAt === 'string'
-            ? m.joinedAt
-            : m.joinedAt
-            ? new Date(m.joinedAt).toISOString()
-            : new Date().toISOString(),
-      })),
-      settings: doc.settings || {
-        defaultSplitType: 'EQUAL',
-        simplifyDebts: true,
-        membersCanAddExpenses: true,
-        membersCanInvite: true,
-        visibility: 'PRIVATE',
-      },
-      createdAt:
-        typeof doc.createdAt === 'string'
-          ? doc.createdAt
-          : doc.createdAt
-          ? new Date(doc.createdAt).toISOString()
-          : new Date().toISOString(),
-      updatedAt:
-        typeof doc.updatedAt === 'string'
-          ? doc.updatedAt
-          : doc.updatedAt
-          ? new Date(doc.updatedAt).toISOString()
-          : new Date().toISOString(),
-    };
-  }
-
   async getGroups(): Promise<Group[]> {
-    try {
-      const response = await apiClient.get('/groups');
-      const backendGroups = response.data.data;
-      if (Array.isArray(backendGroups)) {
-        const groups = backendGroups.map(this.mapToDomain);
-        return groups;
-      }
-      return await this.localRepo.getGroups();
-    } catch (error) {
-      console.log('ℹ️ RemoteGroupRepository: fetching from local cache (offline/unauthenticated)');
-      return await this.localRepo.getGroups();
-    }
+    return groupRepositoryInstance.getGroups();
   }
 
   async getGroupById(id: string): Promise<Group | null> {
-    try {
-      const response = await apiClient.get(`/groups/${id}`);
-      return this.mapToDomain(response.data.data);
-    } catch (error) {
-      return await this.localRepo.getGroupById(id);
-    }
+    const groups = await groupRepositoryInstance.getGroups();
+    const found = groups.find((g) => g.id === id || g.clientId === id);
+    return found ? { ...found } : null;
   }
 
   async createGroup(dto: CreateGroupDto, ownerId: string): Promise<Group> {
-    try {
-      const payload = {
-        name: dto.name,
-        description: dto.description,
-        type: dto.type,
-        currency: dto.currency,
-        icon: dto.icon,
-        members: dto.members.map((m) => ({
-          name: m.name,
-          email: m.email,
-          avatar: m.avatar,
-          role: m.role,
-        })),
-        settings: dto.settings,
-      };
+    const created = await groupRepositoryInstance.createGroup(dto, ownerId);
 
-      const response = await apiClient.post('/groups', payload);
-      const created = this.mapToDomain(response.data.data);
-      // Cache locally
-      await this.localRepo.createGroup(dto, ownerId).catch(() => {});
-      return created;
-    } catch (error) {
-      console.warn('Backend group creation error, saving locally:', error);
-      return await this.localRepo.createGroup(dto, ownerId);
-    }
+    await SyncQueueStorage.enqueue('CREATE_GROUP', created.id, {
+      clientId: created.clientId || created.id,
+      name: created.name,
+      description: created.description,
+      type: created.type,
+      currency: created.currency,
+      icon: created.icon,
+      members: created.members.map((m) => ({
+        id: m.id,
+        name: m.name,
+        email: m.email,
+        avatar: m.avatar,
+        role: m.role,
+      })),
+      settings: created.settings,
+    });
+
+    await SyncEngine.refreshPendingCounts();
+    SyncEngine.syncNow(false).catch(() => {});
+
+    return created;
   }
 
   async updateGroup(id: string, groupData: Partial<Group>): Promise<Group> {
-    // Currently update locally
-    return await this.localRepo.updateGroup(id, groupData);
+    const updated = await groupRepositoryInstance.updateGroup(id, {
+      ...groupData,
+      syncStatus: 'PENDING',
+    });
+
+    await SyncQueueStorage.enqueue('UPDATE_GROUP', id, {
+      name: groupData.name,
+      description: groupData.description,
+      type: groupData.type,
+      icon: groupData.icon,
+      settings: groupData.settings,
+    });
+
+    await SyncEngine.refreshPendingCounts();
+    SyncEngine.syncNow(false).catch(() => {});
+
+    return updated;
   }
 
   async deleteGroup(id: string): Promise<void> {
-    await this.localRepo.deleteGroup(id);
+    await groupRepositoryInstance.deleteGroup(id);
+    await expenseRepositoryInstance.deleteByGroupId(id);
+
+    await SyncQueueStorage.enqueue('DELETE_GROUP', id, { id });
+    await SyncEngine.refreshPendingCounts();
+    SyncEngine.syncNow(false).catch(() => {});
   }
 }
 

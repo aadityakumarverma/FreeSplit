@@ -8,6 +8,8 @@ export const createExpenseSchema = z.object({
     amount: z.number().positive('Amount must be positive'),
     currency: z.enum(CURRENCIES).default('INR'),
     category: z.enum(EXPENSE_CATEGORIES).default('GENERAL'),
+    paidById: z.string().optional(),
+    paidByName: z.string().optional(),
     splitType: z.enum(SPLIT_TYPES).default('EQUAL'),
     splits: z
       .array(
@@ -23,5 +25,6 @@ export const createExpenseSchema = z.object({
       .min(1, 'At least one split member is required'),
     date: z.string().optional(),
     notes: z.string().optional(),
+    clientId: z.string().optional(),
   }),
 });

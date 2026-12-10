@@ -14,6 +14,7 @@ export interface ISettlement extends Document {
   date: Date;
   paymentMethod: PaymentMethod;
   notes?: string;
+  clientId?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -31,8 +32,14 @@ const SettlementSchema = new Schema<ISettlement>(
     date: { type: Date, default: Date.now },
     paymentMethod: { type: String, enum: PAYMENT_METHODS, default: 'UPI' },
     notes: { type: String, trim: true },
+    clientId: { type: String, trim: true },
   },
   { timestamps: true }
+);
+
+SettlementSchema.index(
+  { groupId: 1, clientId: 1 },
+  { unique: true, partialFilterExpression: { clientId: { $type: 'string' } } }
 );
 
 export const Settlement = model<ISettlement>('Settlement', SettlementSchema);

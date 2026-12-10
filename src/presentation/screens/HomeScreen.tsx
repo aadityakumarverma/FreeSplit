@@ -13,6 +13,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Colors } from '../../theme/Colors';
 import { Typography } from '../../theme/Typography';
 import { TopAppBar } from '../components/common/TopAppBar';
+import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { BalanceCard } from '../components/cards/BalanceCard';
 import { GroupCard } from '../components/cards/GroupCard';
@@ -26,6 +27,7 @@ import { NotificationsModal } from '../components/common/NotificationsModal';
 import { useAuth } from '../../data/auth/AuthContext';
 import { useGroups } from '../../data/groups/GroupContext';
 import { useExpenses } from '../../data/expenses/ExpenseContext';
+import { useSync } from '../../data/sync/SyncContext';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
@@ -33,7 +35,8 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 export const HomeScreen: React.FC = () => {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const { isOnline } = useSync();
   const { groups, isLoading: isGroupsLoading, refreshGroups } = useGroups();
   const {
     getOverallMetrics,
@@ -86,11 +89,23 @@ export const HomeScreen: React.FC = () => {
       <View style={{ paddingTop: insets.top, backgroundColor: Colors.card }}>
         <TopAppBar
           title="FREESPLIT"
-          subtitle={user ? user.email.toUpperCase() : 'FINANCIAL // SYSTEM'}
+          subtitle={
+            isAuthenticated && user?.email
+              ? user.email.toUpperCase()
+              : 'GUEST // LOCAL MODE'
+          }
+          avatarText={
+            isAuthenticated && user?.name
+              ? user.name.charAt(0).toUpperCase()
+              : 'G'
+          }
           onNotificationPress={() => setNotificationsVisible(true)}
           onProfilePress={() => setProfileVisible(true)}
         />
       </View>
+
+      {/* Global Login / Offline Sync Banner */}
+      <AuthSyncBanner />
 
       <ScrollView
         style={styles.scrollView}
@@ -110,7 +125,10 @@ export const HomeScreen: React.FC = () => {
       >
         {/* System Online Status */}
         <View style={styles.statusRow}>
-          <StatusBadge status="online" label={statusLabel} />
+          <StatusBadge
+            status={isOnline ? 'online' : 'pending'}
+            label={isOnline ? statusLabel : `OFFLINE MODE // ${groupCount} GROUP${groupCount !== 1 ? 'S' : ''} LOCAL`}
+          />
         </View>
 
         {/* Financial Net Balance Card - Dynamic State */}

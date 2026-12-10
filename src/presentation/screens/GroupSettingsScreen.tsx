@@ -18,6 +18,7 @@ import { Typography } from '../../theme/Typography';
 import { HudCard } from '../components/common/HudCard';
 import { Button } from '../components/common/Button';
 import { ToggleRow } from '../components/common/ToggleRow';
+import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
 import { useGroups } from '../../data/groups/GroupContext';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import {
@@ -154,6 +155,8 @@ export const GroupSettingsScreen: React.FC = () => {
           <Text style={styles.headerBadgeText}>{icon}</Text>
         </View>
       </View>
+
+      <AuthSyncBanner />
 
       <KeyboardAvoidingView
         style={styles.flex}

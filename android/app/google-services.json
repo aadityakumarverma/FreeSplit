@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "222456904571",
+    "project_id": "bedevon-freesplit",
+    "storage_bucket": "bedevon-freesplit.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:222456904571:android:a3607a59dd1af201711bde",
+        "android_client_info": {
+          "package_name": "com.bedevon.freesplit"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "222456904571-mrc7c2h0g85upls72q0d9maocedklv5f.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.bedevon.freesplit",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "222456904571-8srrn2picntp9k1f8d4uatlcmtrijppn.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCk9a5yeC0mhRYZ9Qf4GDZIBTwH90smnjc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "222456904571-8srrn2picntp9k1f8d4uatlcmtrijppn.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "222456904571-i766aj6no4og6k5d4i5l2mm2bgiugrtr.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.bedevon.freesplit"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

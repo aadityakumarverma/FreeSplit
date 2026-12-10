@@ -10,5 +10,6 @@ router.use(authenticate);
 
 router.post('/', validateRequest(createSettlementSchema), SettlementController.createSettlement);
 router.get('/group/:groupId', SettlementController.getGroupSettlements);
+router.delete('/:settlementId', SettlementController.deleteSettlement);
 
 export default router;

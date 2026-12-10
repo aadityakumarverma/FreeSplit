@@ -15,6 +15,7 @@ import { Typography } from '../../theme/Typography';
 import { HudCard } from '../components/common/HudCard';
 import { Button } from '../components/common/Button';
 import { TransactionRow } from '../components/cards/TransactionRow';
+import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
 import { useGroups } from '../../data/groups/GroupContext';
 import { useExpenses } from '../../data/expenses/ExpenseContext';
 import { useAuth } from '../../data/auth/AuthContext';
@@ -36,7 +37,7 @@ export const GroupActivityScreen: React.FC = () => {
   const { getGroupById } = useGroups();
   const { getExpensesForGroup, getSettlementsForGroup } = useExpenses();
   const { user } = useAuth();
-  const currentUserId = user?.email || 'current_user';
+  const currentUserId = user?.id || 'current_user';
 
   const group = getGroupById(groupId);
 
@@ -187,6 +188,8 @@ export const GroupActivityScreen: React.FC = () => {
           </Text>
         </View>
       </View>
+
+      <AuthSyncBanner />
 
       <ScrollView
         style={styles.scrollView}

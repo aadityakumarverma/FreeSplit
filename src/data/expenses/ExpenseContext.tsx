@@ -20,6 +20,7 @@ import {
   UserOverallMetrics,
 } from '../../domain/services/BalanceCalculator';
 import { useAuth } from '../auth/AuthContext';
+import { SyncEngine } from '../sync/SyncEngine';
 
 interface ExpenseContextType {
   expenses: Expense[];
@@ -84,34 +85,43 @@ export const ExpenseProvider: React.FC<ExpenseProviderProps> = ({
   repository = remoteExpenseRepositoryInstance,
 }) => {
   const { user } = useAuth();
-  const currentUserId = user?.email || 'current_user';
+  const currentUserId = user?.id || 'current_user';
 
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [settlements, setSettlements] = useState<Settlement[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
+  const loadFromRepository = useCallback(async () => {
+    const [loadedExpenses, loadedSettlements] = await Promise.all([
+      repository.getAllExpenses(),
+      repository.getAllSettlements(),
+    ]);
+    setExpenses(loadedExpenses);
+    setSettlements(loadedSettlements);
+  }, [repository]);
+
   const refreshExpenses = useCallback(async () => {
     try {
       setIsLoading(true);
       setError(null);
-      const [loadedExpenses, loadedSettlements] = await Promise.all([
-        repository.getAllExpenses(),
-        repository.getAllSettlements(),
-      ]);
-      setExpenses(loadedExpenses);
-      setSettlements(loadedSettlements);
+      await SyncEngine.syncNow(true).catch(() => {});
+      await loadFromRepository();
     } catch (err) {
       console.error('[ExpenseContext] Error loading expenses:', err);
       setError('Failed to load expenses');
     } finally {
       setIsLoading(false);
     }
-  }, [repository]);
+  }, [loadFromRepository]);
 
   useEffect(() => {
     refreshExpenses();
-  }, [refreshExpenses]);
+    const unsubscribe = SyncEngine.subscribeDataChanged(() => {
+      loadFromRepository().catch(() => {});
+    });
+    return unsubscribe;
+  }, [refreshExpenses, loadFromRepository]);
 
   const addExpense = async (dto: CreateExpenseDto): Promise<Expense> => {
     try {

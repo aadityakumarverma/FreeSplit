@@ -17,16 +17,15 @@ import { Typography } from '../../theme/Typography';
 import { HudCard } from '../components/common/HudCard';
 import { Button } from '../components/common/Button';
 import { SelectChip } from '../components/common/SelectChip';
-import { ToggleRow } from '../components/common/ToggleRow';
 import { MemberPickerModal } from '../components/common/MemberPickerModal';
 import { InviteModal } from '../components/common/InviteModal';
 import { CurrencyPickerModal } from '../components/common/CurrencyPickerModal';
+import { GroupSettingsModal } from '../components/common/GroupSettingsModal';
+import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
 import {
   GROUP_TYPES,
   PRESET_ICONS,
   CURRENCIES,
-  SplitType,
-  GroupVisibility,
 } from '../../domain/models/Group';
 import { useCreateGroup } from '../hooks/useCreateGroup';
 import { RootStackParamList } from '../../navigation/AppNavigator';
@@ -35,18 +34,6 @@ type NavigationProp = NativeStackNavigationProp<
   RootStackParamList,
   'CreateGroup'
 >;
-
-const SPLIT_METHODS: Array<{ type: SplitType; label: string }> = [
-  { type: 'EQUAL', label: 'Equal' },
-  { type: 'EXACT', label: 'Exact Amounts' },
-  { type: 'PERCENTAGE', label: 'Percentage' },
-  { type: 'SHARES', label: 'Shares' },
-];
-
-const VISIBILITY_OPTIONS: Array<{ type: GroupVisibility; label: string }> = [
-  { type: 'PRIVATE', label: 'Private' },
-  { type: 'INVITE_ONLY', label: 'Invite Only' },
-];
 
 export const CreateGroupScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
@@ -90,6 +77,7 @@ export const CreateGroupScreen: React.FC = () => {
   const [memberModalVisible, setMemberModalVisible] = useState(false);
   const [inviteModalVisible, setInviteModalVisible] = useState(false);
   const [currencyModalVisible, setCurrencyModalVisible] = useState(false);
+  const [settingsModalVisible, setSettingsModalVisible] = useState(false);
 
   const selectedCurrencyInfo = CURRENCIES[currency];
 
@@ -119,6 +107,8 @@ export const CreateGroupScreen: React.FC = () => {
           </Text>
         </View>
       </View>
+
+      <AuthSyncBanner />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -347,71 +337,25 @@ export const CreateGroupScreen: React.FC = () => {
             </View>
           </HudCard>
 
-          {/* Section: Group Settings */}
-          <HudCard elevated style={styles.sectionCard}>
-            <View style={styles.sectionHeader}>
-              <View>
-                <Text style={styles.sectionTitle}>GROUP SETTINGS</Text>
-                <Text style={styles.sectionSubtitle}>
-                  DEFAULT SPLIT & PERMISSIONS
+          {/* Group Settings Button (opens dialog) */}
+          <TouchableOpacity
+            onPress={() => setSettingsModalVisible(true)}
+            activeOpacity={0.75}
+            style={styles.settingsTriggerButton}
+          >
+            <View style={styles.settingsTriggerLeft}>
+              <Text style={styles.settingsTriggerIcon}>⚙</Text>
+              <View style={styles.settingsTriggerTextCol}>
+                <Text style={styles.settingsTriggerTitle}>GROUP SETTINGS</Text>
+                <Text style={styles.settingsTriggerSummary} numberOfLines={1}>
+                  {`${defaultSplitType} • ${simplifyDebts ? 'Simplify Debts' : 'Direct Debts'} • ${visibility === 'PRIVATE' ? 'Private' : 'Invite Only'}`}
                 </Text>
               </View>
             </View>
-
-            {/* Default Split Method */}
-            <View style={styles.settingsSubSection}>
-              <Text style={styles.settingsLabel}>DEFAULT SPLIT METHOD</Text>
-              <View style={styles.chipsWrap}>
-                {SPLIT_METHODS.map(sm => (
-                  <SelectChip
-                    key={sm.type}
-                    label={sm.label}
-                    selected={defaultSplitType === sm.type}
-                    onPress={() => setDefaultSplitType(sm.type)}
-                  />
-                ))}
-              </View>
+            <View style={styles.currencyChangeBtn}>
+              <Text style={styles.currencyChangeText}>MODIFY</Text>
             </View>
-
-            {/* Simplify Debts Toggle */}
-            <ToggleRow
-              title="SIMPLIFY DEBTS"
-              description="Reduce the number of payments needed between members."
-              value={simplifyDebts}
-              onValueChange={setSimplifyDebts}
-            />
-
-            {/* Members Can Add Expenses Toggle */}
-            <ToggleRow
-              title="MEMBERS CAN ADD EXPENSES"
-              description="Allow all group members to log shared transactions."
-              value={membersCanAddExpenses}
-              onValueChange={setMembersCanAddExpenses}
-            />
-
-            {/* Members Can Invite Toggle */}
-            <ToggleRow
-              title="MEMBERS CAN INVITE PEOPLE"
-              description="Allow all members to send invite codes to others."
-              value={membersCanInvite}
-              onValueChange={setMembersCanInvite}
-            />
-
-            {/* Group Visibility */}
-            <View style={styles.settingsSubSection}>
-              <Text style={styles.settingsLabel}>GROUP VISIBILITY</Text>
-              <View style={styles.chipsWrap}>
-                {VISIBILITY_OPTIONS.map(vo => (
-                  <SelectChip
-                    key={vo.type}
-                    label={vo.label}
-                    selected={visibility === vo.type}
-                    onPress={() => setVisibility(vo.type)}
-                  />
-                ))}
-              </View>
-            </View>
-          </HudCard>
+          </TouchableOpacity>
 
           {/* Submit Button */}
           <View style={styles.submitContainer}>
@@ -455,6 +399,22 @@ export const CreateGroupScreen: React.FC = () => {
         onClose={() => setCurrencyModalVisible(false)}
         selectedCurrency={currency}
         onSelectCurrency={setCurrency}
+      />
+
+      {/* Group Settings Modal */}
+      <GroupSettingsModal
+        visible={settingsModalVisible}
+        onClose={() => setSettingsModalVisible(false)}
+        defaultSplitType={defaultSplitType}
+        onChangeDefaultSplitType={setDefaultSplitType}
+        simplifyDebts={simplifyDebts}
+        onChangeSimplifyDebts={setSimplifyDebts}
+        membersCanAddExpenses={membersCanAddExpenses}
+        onChangeMembersCanAddExpenses={setMembersCanAddExpenses}
+        membersCanInvite={membersCanInvite}
+        onChangeMembersCanInvite={setMembersCanInvite}
+        visibility={visibility}
+        onChangeVisibility={setVisibility}
       />
     </View>
   );
@@ -809,16 +769,44 @@ const styles = StyleSheet.create({
   memberActionButton: {
     flex: 1,
   },
-  settingsSubSection: {
-    marginVertical: 8,
+  settingsTriggerButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: Colors.card,
+    borderColor: 'rgba(0, 217, 255, 0.25)',
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 16,
   },
-  settingsLabel: {
+  settingsTriggerLeft: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 10,
+  },
+  settingsTriggerIcon: {
+    fontSize: 18,
+    color: Colors.cyan,
+    marginRight: 12,
+  },
+  settingsTriggerTextCol: {
+    flex: 1,
+  },
+  settingsTriggerTitle: {
     fontFamily: Typography.family.mono,
-    fontSize: 9,
-    color: Colors.textMuted,
-    letterSpacing: 1.2,
-    marginBottom: 6,
-    textTransform: 'uppercase',
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+    color: Colors.cyan,
+  },
+  settingsTriggerSummary: {
+    fontFamily: Typography.family.body,
+    fontSize: 11,
+    color: Colors.textSecondary,
+    marginTop: 2,
   },
   submitContainer: {
     marginTop: 8,

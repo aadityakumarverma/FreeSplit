@@ -5,6 +5,7 @@ import { NavigationContainer, DarkTheme } from '@react-navigation/native';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { Colors } from './src/theme/Colors';
 import { AuthProvider } from './src/data/auth/AuthContext';
+import { SyncProvider } from './src/data/sync/SyncContext';
 import { GroupProvider } from './src/data/groups/GroupContext';
 import { ExpenseProvider } from './src/data/expenses/ExpenseContext';
 import { NotificationManager } from './src/data/notifications/NotificationManager';
@@ -37,14 +38,16 @@ function App() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        <GroupProvider>
-          <ExpenseProvider>
-            <StatusBar barStyle="light-content" />
-            <NavigationContainer theme={FreeSplitTheme}>
-              <AppNavigator />
-            </NavigationContainer>
-          </ExpenseProvider>
-        </GroupProvider>
+        <SyncProvider>
+          <GroupProvider>
+            <ExpenseProvider>
+              <StatusBar barStyle="light-content" />
+              <NavigationContainer theme={FreeSplitTheme}>
+                <AppNavigator />
+              </NavigationContainer>
+            </ExpenseProvider>
+          </GroupProvider>
+        </SyncProvider>
       </AuthProvider>
     </SafeAreaProvider>
   );

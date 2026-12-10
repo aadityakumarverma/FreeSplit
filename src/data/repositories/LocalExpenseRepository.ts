@@ -10,10 +10,26 @@ import { CURRENCIES } from '../../domain/models/Group';
 
 const EXPENSES_STORAGE_KEY = '@freesplit_expenses_v1';
 const SETTLEMENTS_STORAGE_KEY = '@freesplit_settlements_v1';
+const GUEST_IDS = new Set(['current_user', 'owner_user', 'guest_local']);
 
 export class LocalExpenseRepository implements IExpenseRepository {
   private expenseCache: Expense[] | null = null;
   private settlementCache: Settlement[] | null = null;
+
+  private async persistExpenses(items: Expense[]): Promise<void> {
+    this.expenseCache = items;
+    await AsyncStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(items));
+  }
+
+  private async persistSettlements(items: Settlement[]): Promise<void> {
+    this.settlementCache = items;
+    await AsyncStorage.setItem(SETTLEMENTS_STORAGE_KEY, JSON.stringify(items));
+  }
+
+  invalidateCache(): void {
+    this.expenseCache = null;
+    this.settlementCache = null;
+  }
 
   async getAllExpenses(): Promise<Expense[]> {
     try {
@@ -55,6 +71,8 @@ export class LocalExpenseRepository implements IExpenseRepository {
 
       const newExpense: Expense = {
         id,
+        clientId: id,
+        syncStatus: 'LOCAL_ONLY',
         groupId: dto.groupId,
         title: dto.title.trim(),
         amount: Math.round(dto.amount * 100) / 100,
@@ -77,8 +95,7 @@ export class LocalExpenseRepository implements IExpenseRepository {
       const all = await this.getAllExpenses();
       const updated = [newExpense, ...all];
 
-      this.expenseCache = updated;
-      await AsyncStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(updated));
+      await this.persistExpenses(updated);
 
       return { ...newExpense };
     } catch (error) {
@@ -90,8 +107,18 @@ export class LocalExpenseRepository implements IExpenseRepository {
   async deleteExpense(id: string): Promise<void> {
     const all = await this.getAllExpenses();
     const filtered = all.filter((e) => e.id !== id);
-    this.expenseCache = filtered;
-    await AsyncStorage.setItem(EXPENSES_STORAGE_KEY, JSON.stringify(filtered));
+    await this.persistExpenses(filtered);
+  }
+
+  async deleteByGroupId(groupId: string): Promise<void> {
+    const [allExp, allStl] = await Promise.all([
+      this.getAllExpenses(),
+      this.getAllSettlements(),
+    ]);
+    await Promise.all([
+      this.persistExpenses(allExp.filter((e) => e.groupId !== groupId)),
+      this.persistSettlements(allStl.filter((s) => s.groupId !== groupId)),
+    ]);
   }
 
   // Settlements
@@ -129,6 +156,8 @@ export class LocalExpenseRepository implements IExpenseRepository {
 
       const newSettlement: Settlement = {
         id,
+        clientId: id,
+        syncStatus: 'LOCAL_ONLY',
         groupId: dto.groupId,
         fromMemberId: dto.fromMemberId,
         fromMemberName: dto.fromMemberName,
@@ -146,8 +175,7 @@ export class LocalExpenseRepository implements IExpenseRepository {
       const all = await this.getAllSettlements();
       const updated = [newSettlement, ...all];
 
-      this.settlementCache = updated;
-      await AsyncStorage.setItem(SETTLEMENTS_STORAGE_KEY, JSON.stringify(updated));
+      await this.persistSettlements(updated);
 
       return { ...newSettlement };
     } catch (error) {
@@ -159,8 +187,148 @@ export class LocalExpenseRepository implements IExpenseRepository {
   async deleteSettlement(id: string): Promise<void> {
     const all = await this.getAllSettlements();
     const filtered = all.filter((s) => s.id !== id);
-    this.settlementCache = filtered;
-    await AsyncStorage.setItem(SETTLEMENTS_STORAGE_KEY, JSON.stringify(filtered));
+    await this.persistSettlements(filtered);
+  }
+
+  async saveExpenseRecord(expense: Expense): Promise<void> {
+    const all = await this.getAllExpenses();
+    const idx = all.findIndex(
+      (e) => e.id === expense.id || (expense.clientId && e.clientId === expense.clientId)
+    );
+    const next = [...all];
+    if (idx !== -1) {
+      next[idx] = expense;
+    } else {
+      next.unshift(expense);
+    }
+    await this.persistExpenses(next);
+  }
+
+  async saveSettlementRecord(settlement: Settlement): Promise<void> {
+    const all = await this.getAllSettlements();
+    const idx = all.findIndex(
+      (s) =>
+        s.id === settlement.id ||
+        (settlement.clientId && s.clientId === settlement.clientId)
+    );
+    const next = [...all];
+    if (idx !== -1) {
+      next[idx] = settlement;
+    } else {
+      next.unshift(settlement);
+    }
+    await this.persistSettlements(next);
+  }
+
+  async reconcileWithRemote(
+    remoteExpenses: Expense[],
+    remoteSettlements: Settlement[],
+    groupIdMap: Record<string, string>,
+    expenseIdMap: Record<string, string>,
+    settlementIdMap: Record<string, string>,
+    pendingExpenseDeletes: Set<string>,
+    pendingSettlementDeletes: Set<string>
+  ): Promise<{ expenses: Expense[]; settlements: Settlement[] }> {
+    const [localExpenses, localSettlements] = await Promise.all([
+      this.getAllExpenses(),
+      this.getAllSettlements(),
+    ]);
+
+    const remoteExpMap = new Map<string, Expense>();
+    remoteExpenses.forEach((re) => remoteExpMap.set(re.id, { ...re, syncStatus: 'SYNCED' }));
+
+    const unsyncedExpenses = localExpenses
+      .filter((le) => {
+        if (pendingExpenseDeletes.has(le.id)) return false;
+        const mappedId = expenseIdMap[le.id] || le.id;
+        if (remoteExpMap.has(mappedId)) return false;
+        return le.syncStatus !== 'SYNCED';
+      })
+      .map((le) => ({
+        ...le,
+        groupId: groupIdMap[le.groupId] || le.groupId,
+      }));
+
+    const mergedExpenses = [
+      ...unsyncedExpenses,
+      ...Array.from(remoteExpMap.values()).filter((re) => !pendingExpenseDeletes.has(re.id)),
+    ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    const remoteStlMap = new Map<string, Settlement>();
+    remoteSettlements.forEach((rs) =>
+      remoteStlMap.set(rs.id, { ...rs, syncStatus: 'SYNCED' })
+    );
+
+    const unsyncedSettlements = localSettlements
+      .filter((ls) => {
+        if (pendingSettlementDeletes.has(ls.id)) return false;
+        const mappedId = settlementIdMap[ls.id] || ls.id;
+        if (remoteStlMap.has(mappedId)) return false;
+        return ls.syncStatus !== 'SYNCED';
+      })
+      .map((ls) => ({
+        ...ls,
+        groupId: groupIdMap[ls.groupId] || ls.groupId,
+      }));
+
+    const mergedSettlements = [
+      ...unsyncedSettlements,
+      ...Array.from(remoteStlMap.values()).filter(
+        (rs) => !pendingSettlementDeletes.has(rs.id)
+      ),
+    ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    await Promise.all([
+      this.persistExpenses(mergedExpenses),
+      this.persistSettlements(mergedSettlements),
+    ]);
+
+    return { expenses: mergedExpenses, settlements: mergedSettlements };
+  }
+
+  async remapGuestUser(userId: string, userName?: string): Promise<void> {
+    const [expenses, settlements] = await Promise.all([
+      this.getAllExpenses(),
+      this.getAllSettlements(),
+    ]);
+
+    let expChanged = false;
+    const nextExpenses = expenses.map((e) => {
+      const payerIsGuest = GUEST_IDS.has(e.paidById);
+      if (payerIsGuest) expChanged = true;
+      const nextSplits = e.splits.map((s) => {
+        if (GUEST_IDS.has(s.memberId)) {
+          expChanged = true;
+          return { ...s, memberId: userId, memberName: userName || s.memberName };
+        }
+        return s;
+      });
+      return {
+        ...e,
+        paidById: payerIsGuest ? userId : e.paidById,
+        paidByName: payerIsGuest && userName ? userName : e.paidByName,
+        splits: nextSplits,
+      };
+    });
+
+    let stlChanged = false;
+    const nextSettlements = settlements.map((s) => {
+      const fromGuest = GUEST_IDS.has(s.fromMemberId);
+      const toGuest = GUEST_IDS.has(s.toMemberId);
+      if (fromGuest || toGuest) stlChanged = true;
+      return {
+        ...s,
+        fromMemberId: fromGuest ? userId : s.fromMemberId,
+        fromMemberName: fromGuest && userName ? userName : s.fromMemberName,
+        toMemberId: toGuest ? userId : s.toMemberId,
+        toMemberName: toGuest && userName ? userName : s.toMemberName,
+      };
+    });
+
+    await Promise.all([
+      expChanged ? this.persistExpenses(nextExpenses) : Promise.resolve(),
+      stlChanged ? this.persistSettlements(nextSettlements) : Promise.resolve(),
+    ]);
   }
 }
 

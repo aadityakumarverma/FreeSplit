@@ -21,4 +21,12 @@ export class SettlementController {
     const settlements = await SettlementService.getGroupSettlements(req.params.groupId, userId);
     res.status(200).json(new ApiResponse(settlements));
   });
+
+  static deleteSettlement = asyncHandler(async (req: AuthenticatedRequest, res: Response) => {
+    const userId = req.user?.userId;
+    if (!userId) throw ApiError.unauthorized();
+
+    const result = await SettlementService.deleteSettlement(req.params.settlementId, userId);
+    res.status(200).json(new ApiResponse(result, 'Settlement deleted successfully'));
+  });
 }

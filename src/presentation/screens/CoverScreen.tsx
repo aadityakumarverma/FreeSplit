@@ -13,7 +13,9 @@ import { Colors } from '../../theme/Colors';
 import { Typography } from '../../theme/Typography';
 import { FreeSplitLogo } from '../components/common/FreeSplitLogo';
 import { ParticleBackground } from '../components/common/ParticleBackground';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RootStackParamList } from '../../navigation/AppNavigator';
+import { STORAGE_KEYS } from '../../data/api/apiClient';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Cover'>;
 
@@ -61,11 +63,29 @@ export const CoverScreen: React.FC = () => {
     anim3.start();
 
     // Auto-navigate and replace splash screen so it is removed from the navigation stack
+    let cancelled = false;
+    const resolveTargetRoute = async (): Promise<'Home' | 'Onboarding'> => {
+      try {
+        const [onboardingDone, accessToken] = await Promise.all([
+          AsyncStorage.getItem(STORAGE_KEYS.ONBOARDING_DONE),
+          AsyncStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN),
+        ]);
+        return onboardingDone === 'true' || Boolean(accessToken) ? 'Home' : 'Onboarding';
+      } catch {
+        return 'Onboarding';
+      }
+    };
+
     const timer = setTimeout(() => {
-      navigation.replace('Onboarding');
+      resolveTargetRoute().then((route) => {
+        if (!cancelled) {
+          navigation.replace(route);
+        }
+      });
     }, 2500);
 
     return () => {
+      cancelled = true;
       anim1.stop();
       anim2.stop();
       anim3.stop();
@@ -74,8 +94,18 @@ export const CoverScreen: React.FC = () => {
     };
   }, [dot1Anim, dot2Anim, dot3Anim, navigation]);
 
-  const handlePress = () => {
-    navigation.replace('Onboarding');
+  const handlePress = async () => {
+    try {
+      const [onboardingDone, accessToken] = await Promise.all([
+        AsyncStorage.getItem(STORAGE_KEYS.ONBOARDING_DONE),
+        AsyncStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN),
+      ]);
+      navigation.replace(
+        onboardingDone === 'true' || Boolean(accessToken) ? 'Home' : 'Onboarding'
+      );
+    } catch {
+      navigation.replace('Onboarding');
+    }
   };
 
   return (

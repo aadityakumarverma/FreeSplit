@@ -17,6 +17,7 @@ import { Colors } from '../../theme/Colors';
 import { Typography } from '../../theme/Typography';
 import { HudCard } from '../components/common/HudCard';
 import { Button } from '../components/common/Button';
+import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
 import { useGroups } from '../../data/groups/GroupContext';
 import { useExpenses } from '../../data/expenses/ExpenseContext';
 import { RootStackParamList } from '../../navigation/AppNavigator';
@@ -225,6 +226,8 @@ export const SettleUpScreen: React.FC = () => {
           <Text style={styles.headerBadgeText}>🤝</Text>
         </View>
       </View>
+
+      <AuthSyncBanner />
 
       <KeyboardAvoidingView
         style={styles.flex}

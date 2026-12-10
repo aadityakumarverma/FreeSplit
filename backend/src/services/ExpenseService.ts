@@ -14,12 +14,30 @@ export class ExpenseService {
     const group = await Group.findById(data.groupId);
     if (!group) throw ApiError.notFound('Group not found');
 
+    if (data.clientId) {
+      const existing = await Expense.findOne({ groupId: group._id, clientId: data.clientId });
+      if (existing) return existing;
+    }
+
     const user = await User.findById(userId);
     if (!user) throw ApiError.notFound('User not found');
 
     // Verify member permissions
     const isMember = group.members.some((m) => m.userId.toString() === userId);
     if (!isMember) throw ApiError.forbidden('You are not a member of this group');
+
+    // Resolve payer: allow specifying a group member as payer, otherwise default to authenticated user
+    let resolvedPaidById: Types.ObjectId = user._id;
+    let resolvedPaidByName: string = user.name;
+    if (data.paidById) {
+      const payerMember = group.members.find(
+        (m) => m.userId.toString() === data.paidById.toString()
+      );
+      if (payerMember) {
+        resolvedPaidById = payerMember.userId;
+        resolvedPaidByName = data.paidByName || payerMember.name;
+      }
+    }
 
     // Split amount validation
     const totalSplitAmount = data.splits.reduce((acc: number, curr: any) => acc + curr.amount, 0);
@@ -40,12 +58,13 @@ export class ExpenseService {
       currency,
       currencySymbol,
       category: data.category || 'GENERAL',
-      paidById: user._id,
-      paidByName: user.name,
+      paidById: resolvedPaidById,
+      paidByName: resolvedPaidByName,
       splitType: data.splitType || 'EQUAL',
       splits: data.splits,
       date: data.date ? new Date(data.date) : new Date(),
       notes: data.notes,
+      clientId: data.clientId,
     });
 
     // Send FCM push notifications to other group members asynchronously

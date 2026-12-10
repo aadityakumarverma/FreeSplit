@@ -16,6 +16,7 @@ import { BalanceCard } from '../components/cards/BalanceCard';
 import { Button } from '../components/common/Button';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { InviteModal } from '../components/common/InviteModal';
+import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
 import { useGroups } from '../../data/groups/GroupContext';
 import { useExpenses } from '../../data/expenses/ExpenseContext';
 import { RootStackParamList } from '../../navigation/AppNavigator';
@@ -126,6 +127,8 @@ export const GroupDetailsScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
       </View>
+
+      <AuthSyncBanner />
 
       <ScrollView
         style={styles.scrollView}

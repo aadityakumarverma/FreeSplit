@@ -14,6 +14,7 @@ import { FreeSplitLogo } from './FreeSplitLogo';
 interface TopAppBarProps {
   title?: string;
   subtitle?: string;
+  avatarText?: string;
   showLogo?: boolean;
   onNotificationPress?: () => void;
   onProfilePress?: () => void;
@@ -23,6 +24,7 @@ interface TopAppBarProps {
 export const TopAppBar: React.FC<TopAppBarProps> = ({
   title = 'FREESPLIT',
   subtitle = 'FINANCIAL // SYSTEM',
+  avatarText = 'G',
   showLogo = true,
   onNotificationPress,
   onProfilePress,
@@ -52,7 +54,7 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
           activeOpacity={0.7}
           style={styles.avatarButton}
         >
-          <Text style={styles.avatarText}>A</Text>
+          <Text style={styles.avatarText}>{avatarText}</Text>
         </TouchableOpacity>
       </View>
     </View>
