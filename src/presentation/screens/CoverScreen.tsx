@@ -11,7 +11,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Colors } from '../../theme/Colors';
 import { Typography } from '../../theme/Typography';
-import { FreeSplitLogo } from '../components/common/FreeSplitLogo';
+import { AppLogo } from '../components/common/AppLogo';
 import { ParticleBackground } from '../components/common/ParticleBackground';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RootStackParamList } from '../../navigation/AppNavigator';
@@ -118,8 +118,14 @@ export const CoverScreen: React.FC = () => {
       <ParticleBackground nodeCount={14} maxDistance={110} />
 
       <View style={styles.centerContent}>
-        {/* FreeSplit Connected Logo */}
-        <FreeSplitLogo size={70} showGlow style={styles.logo} />
+        {/* FreeSplit Brand Mark */}
+        <AppLogo
+          size={104}
+          showWordmark={false}
+          showGlow
+          elevated={false}
+          style={styles.logo}
+        />
 
         {/* FreeSplit Wordmark */}
         <Text style={styles.brandTitle}>

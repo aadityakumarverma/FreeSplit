@@ -1,6 +1,5 @@
 export type { IconProps } from './types';
 export {
-  FreeSplitLogoSvg,
   GoogleSvgIcon,
   OrbitalNetworkSvg,
 } from './BrandIcons';

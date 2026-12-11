@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Colors } from '../../../theme/Colors';
 import { Typography } from '../../../theme/Typography';
-import { FreeSplitLogo } from './FreeSplitLogo';
+import { AppLogo } from './AppLogo';
 import { AppIcon } from './AppIcon';
 import { UserAvatar } from './UserAvatar';
 
@@ -39,7 +39,14 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
   return (
     <View style={[styles.header, style]}>
       <View style={styles.leftSection}>
-        {showLogo && <FreeSplitLogo size={28} style={styles.logo} />}
+        {showLogo && (
+          <AppLogo
+            size={34}
+            showWordmark={false}
+            elevated
+            style={styles.logo}
+          />
+        )}
         <View>
           <Text style={styles.title}>{title}</Text>
           {subtitle && <Text style={styles.subtitle}>{subtitle}</Text>}

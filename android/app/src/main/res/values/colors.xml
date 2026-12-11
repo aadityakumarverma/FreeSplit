@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#02060B</color>
+    <color name="freesplit_bg">#02060B</color>
+    <color name="freesplit_card">#07111C</color>
+    <color name="freesplit_cyan">#00D9FF</color>
+    <color name="freesplit_green">#00F5A0</color>
+    <color name="freesplit_purple">#7C3CFF</color>
+</resources>

@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { Typography } from '../../theme/Typography';
+import { AppLogo } from '../components/common/AppLogo';
 import { Button } from '../components/common/Button';
 import { ParticleBackground } from '../components/common/ParticleBackground';
 import { RootStackParamList } from '../../navigation/AppNavigator';
@@ -136,9 +137,11 @@ export const OnboardingScreen: React.FC = () => {
       {/* Top Bar with Brand & Skip Option */}
       <View style={styles.topBar}>
         <View style={styles.brandRow}>
-          <Text style={styles.topBrandText}>
-            FREE<Text style={styles.topBrandAccent}>SPLIT</Text>
-          </Text>
+          <AppLogo
+            size={32}
+            elevated={false}
+            wordmarkStyle={styles.topBrandText}
+          />
         </View>
         {currentStep < 2 && (
           <TouchableOpacity
@@ -463,9 +466,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#F4F8FC',
     letterSpacing: 1.5,
-  },
-  topBrandAccent: {
-    color: '#00D9FF',
   },
   skipButton: {
     paddingHorizontal: 12,
