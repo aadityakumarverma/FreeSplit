@@ -5,13 +5,13 @@ import {
   StyleSheet,
   Modal,
   TouchableOpacity,
-  Alert,
   ScrollView,
 } from 'react-native';
 import { ThemeColors, ThemePreference } from '../../../theme/Colors';
 import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 import { Button } from './Button';
+import { useLocalDialog } from './DialogContext';
 import { HudCard } from './HudCard';
 import { StatusBadge } from './StatusBadge';
 import { useAuth } from '../../../data/auth/AuthContext';
@@ -41,9 +41,19 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
   visible,
   onClose,
 }) => {
-  const { colors, themePreference, resolvedTheme, setThemePreference } =
-    useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const {
+    colors,
+    isNewspaper,
+    displayFont,
+    themePreference,
+    resolvedTheme,
+    setThemePreference,
+  } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, isNewspaper, displayFont),
+    [colors, isNewspaper, displayFont],
+  );
+  const { showDialog, dialogElement } = useLocalDialog(true);
 
   const {
     user,
@@ -63,17 +73,23 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
       pendingCount > 0
         ? `You have ${pendingCount} unsynced offline ${pendingCount === 1 ? 'entry' : 'entries'}. Signing out keeps local data on this device until you sign in again.`
         : 'Are you sure you want to sign out from FreeSplit?';
-    Alert.alert('Sign Out', warning, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Sign Out',
-        style: 'destructive',
-        onPress: async () => {
-          await signOut();
-          onClose();
+    showDialog({
+      title: 'SIGN OUT',
+      subtitle: 'ACCOUNT // CONFIRMATION',
+      message: warning,
+      tone: 'danger',
+      actions: [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Sign Out',
+          style: 'destructive',
+          onPress: async () => {
+            await signOut();
+            onClose();
+          },
         },
-      },
-    ]);
+      ],
+    });
   };
 
   const handleSignIn = async () => {
@@ -278,12 +294,17 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             )}
           </ScrollView>
         </View>
+        {dialogElement}
       </View>
     </Modal>
   );
 };
 
-const createStyles = (colors: ThemeColors) =>
+const createStyles = (
+  colors: ThemeColors,
+  isNewspaper: boolean,
+  displayFont: string,
+) =>
   StyleSheet.create({
     backdrop: {
       flex: 1,
@@ -296,8 +317,8 @@ const createStyles = (colors: ThemeColors) =>
       width: '100%',
       maxHeight: '88%',
       backgroundColor: colors.card,
-      borderRadius: 14,
-      borderWidth: 1,
+      borderRadius: isNewspaper ? 6 : 14,
+      borderWidth: isNewspaper ? 1.5 : 1,
       borderColor: colors.cyanBorder,
       padding: 20,
     },
@@ -308,11 +329,11 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 16,
     },
     title: {
-      fontFamily: Typography.family.mono,
-      fontSize: 14,
+      fontFamily: isNewspaper ? displayFont : Typography.family.mono,
+      fontSize: isNewspaper ? 17 : 14,
       fontWeight: '700',
       color: colors.textPrimary,
-      letterSpacing: 1.2,
+      letterSpacing: isNewspaper ? 0.5 : 1.2,
     },
     subtitle: {
       fontFamily: Typography.family.mono,

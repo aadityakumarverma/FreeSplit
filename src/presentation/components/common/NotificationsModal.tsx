@@ -36,8 +36,11 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   onClose,
   onSelectGroup,
 }) => {
-  const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { colors, isNewspaper, displayFont } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, isNewspaper, displayFont),
+    [colors, isNewspaper, displayFont],
+  );
   const { groups } = useGroups();
   const { getOverallMetrics } = useExpenses();
   const [readIds, setReadIds] = useState<Record<string, boolean>>({});
@@ -192,7 +195,11 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) =>
+const createStyles = (
+  colors: ThemeColors,
+  isNewspaper: boolean,
+  displayFont: string,
+) =>
   StyleSheet.create({
     backdrop: {
       flex: 1,
@@ -206,8 +213,8 @@ const createStyles = (colors: ThemeColors) =>
       width: '100%',
       maxHeight: '85%',
       backgroundColor: colors.card,
-      borderRadius: 14,
-      borderWidth: 1,
+      borderRadius: isNewspaper ? 6 : 14,
+      borderWidth: isNewspaper ? 1.5 : 1,
       borderColor: colors.cyanBorder,
       padding: 20,
     },
@@ -218,11 +225,11 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 12,
     },
     title: {
-      fontFamily: Typography.family.mono,
-      fontSize: 14,
+      fontFamily: isNewspaper ? displayFont : Typography.family.mono,
+      fontSize: isNewspaper ? 17 : 14,
       fontWeight: '700',
       color: colors.textPrimary,
-      letterSpacing: 1.2,
+      letterSpacing: isNewspaper ? 0.5 : 1.2,
     },
     subtitle: {
       fontFamily: Typography.family.mono,

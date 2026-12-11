@@ -25,8 +25,11 @@ export const InviteModal: React.FC<InviteModalProps> = ({
   groupName,
   groupId = 'temp_preview',
 }) => {
-  const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { colors, isNewspaper, displayFont } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, isNewspaper, displayFont),
+    [colors, isNewspaper, displayFont],
+  );
   const [copied, setCopied] = useState(false);
   const inviteCode = InviteService.generateInviteCode(groupId);
   const inviteLink = InviteService.getInviteLink(groupId);
@@ -116,7 +119,11 @@ export const InviteModal: React.FC<InviteModalProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) =>
+const createStyles = (
+  colors: ThemeColors,
+  isNewspaper: boolean,
+  displayFont: string,
+) =>
   StyleSheet.create({
     backdrop: {
       flex: 1,
@@ -127,8 +134,8 @@ const createStyles = (colors: ThemeColors) =>
     },
     modalCard: {
       backgroundColor: colors.card,
-      borderRadius: 16,
-      borderWidth: 1,
+      borderRadius: isNewspaper ? 6 : 16,
+      borderWidth: isNewspaper ? 1.5 : 1,
       borderColor: colors.cyanBorder,
       width: '100%',
       padding: 20,
@@ -140,10 +147,10 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 16,
     },
     title: {
-      fontFamily: Typography.family.mono,
-      fontSize: 14,
+      fontFamily: isNewspaper ? displayFont : Typography.family.mono,
+      fontSize: isNewspaper ? 17 : 14,
       fontWeight: '700',
-      letterSpacing: 1.5,
+      letterSpacing: isNewspaper ? 0.5 : 1.5,
       color: colors.cyan,
     },
     subtitle: {

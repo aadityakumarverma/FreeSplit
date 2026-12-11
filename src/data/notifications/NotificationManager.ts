@@ -1,4 +1,5 @@
-import { Platform, Alert } from 'react-native';
+import { Platform } from 'react-native';
+import { showAppDialog } from '../../presentation/components/common/DialogContext';
 import {
   getMessaging,
   requestPermission,
@@ -102,10 +103,12 @@ export class NotificationManager {
         if (onNotificationReceived) {
           onNotificationReceived(remoteMessage);
         } else if (remoteMessage.notification) {
-          Alert.alert(
-            remoteMessage.notification.title || 'FreeSplit Alert',
-            remoteMessage.notification.body || ''
-          );
+          showAppDialog({
+            title: remoteMessage.notification.title || 'FREESPLIT ALERT',
+            subtitle: 'NOTIFICATION // LIVE',
+            message: remoteMessage.notification.body || '',
+            tone: 'info',
+          });
         }
       });
 

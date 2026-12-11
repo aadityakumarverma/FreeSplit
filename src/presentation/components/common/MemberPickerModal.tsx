@@ -35,8 +35,11 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
   onToggleMember,
   ownerId,
 }) => {
-  const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { colors, isNewspaper, displayFont } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, isNewspaper, displayFont),
+    [colors, isNewspaper, displayFont],
+  );
   const avatarColors = useMemo(
     () => [
       colors.cyan,
@@ -263,7 +266,11 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) =>
+const createStyles = (
+  colors: ThemeColors,
+  isNewspaper: boolean,
+  displayFont: string,
+) =>
   StyleSheet.create({
     backdrop: {
       flex: 1,
@@ -272,8 +279,8 @@ const createStyles = (colors: ThemeColors) =>
     },
     modalCard: {
       backgroundColor: colors.card,
-      borderTopLeftRadius: 20,
-      borderTopRightRadius: 20,
+      borderTopLeftRadius: isNewspaper ? 8 : 20,
+      borderTopRightRadius: isNewspaper ? 8 : 20,
       borderTopWidth: 1.5,
       borderLeftWidth: 1,
       borderRightWidth: 1,
@@ -290,10 +297,10 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 16,
     },
     title: {
-      fontFamily: Typography.family.mono,
-      fontSize: 14,
+      fontFamily: isNewspaper ? displayFont : Typography.family.mono,
+      fontSize: isNewspaper ? 17 : 14,
       fontWeight: '700',
-      letterSpacing: 1.5,
+      letterSpacing: isNewspaper ? 0.5 : 1.5,
       color: colors.cyan,
     },
     subtitle: {

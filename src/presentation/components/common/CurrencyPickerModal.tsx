@@ -29,8 +29,11 @@ export const CurrencyPickerModal: React.FC<CurrencyPickerModalProps> = ({
   selectedCurrency,
   onSelectCurrency,
 }) => {
-  const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { colors, isNewspaper, displayFont } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, isNewspaper, displayFont),
+    [colors, isNewspaper, displayFont],
+  );
 
   return (
     <Modal
@@ -89,7 +92,11 @@ export const CurrencyPickerModal: React.FC<CurrencyPickerModalProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) =>
+const createStyles = (
+  colors: ThemeColors,
+  isNewspaper: boolean,
+  displayFont: string,
+) =>
   StyleSheet.create({
     backdrop: {
       flex: 1,
@@ -100,8 +107,8 @@ const createStyles = (colors: ThemeColors) =>
     },
     card: {
       backgroundColor: colors.card,
-      borderRadius: 16,
-      borderWidth: 1,
+      borderRadius: isNewspaper ? 6 : 16,
+      borderWidth: isNewspaper ? 1.5 : 1,
       borderColor: colors.cyanBorder,
       width: '100%',
       padding: 20,
@@ -113,10 +120,10 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 16,
     },
     title: {
-      fontFamily: Typography.family.mono,
-      fontSize: 13,
+      fontFamily: isNewspaper ? displayFont : Typography.family.mono,
+      fontSize: isNewspaper ? 16 : 13,
       fontWeight: '700',
-      letterSpacing: 1.5,
+      letterSpacing: isNewspaper ? 0.5 : 1.5,
       color: colors.cyan,
     },
     closeBtn: {

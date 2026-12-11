@@ -73,8 +73,11 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
   visibility,
   onChangeVisibility,
 }) => {
-  const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const { colors, isNewspaper, displayFont } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, isNewspaper, displayFont),
+    [colors, isNewspaper, displayFont],
+  );
 
   return (
     <Modal
@@ -215,7 +218,11 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
   );
 };
 
-const createStyles = (colors: ThemeColors) =>
+const createStyles = (
+  colors: ThemeColors,
+  isNewspaper: boolean,
+  displayFont: string,
+) =>
   StyleSheet.create({
     backdrop: {
       flex: 1,
@@ -228,8 +235,8 @@ const createStyles = (colors: ThemeColors) =>
       width: '100%',
       maxHeight: '85%',
       backgroundColor: colors.card,
-      borderRadius: 16,
-      borderWidth: 1,
+      borderRadius: isNewspaper ? 6 : 16,
+      borderWidth: isNewspaper ? 1.5 : 1,
       borderColor: colors.cyanBorder,
       padding: 18,
     },
@@ -240,11 +247,11 @@ const createStyles = (colors: ThemeColors) =>
       marginBottom: 14,
     },
     title: {
-      fontFamily: Typography.family.mono,
-      fontSize: 13,
+      fontFamily: isNewspaper ? displayFont : Typography.family.mono,
+      fontSize: isNewspaper ? 16 : 13,
       fontWeight: '700',
       color: colors.cyan,
-      letterSpacing: 1.5,
+      letterSpacing: isNewspaper ? 0.5 : 1.5,
     },
     subtitle: {
       fontFamily: Typography.family.mono,

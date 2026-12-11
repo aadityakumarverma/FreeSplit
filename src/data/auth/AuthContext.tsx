@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { Alert } from 'react-native';
 import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { showAppDialog } from '../../presentation/components/common/DialogContext';
 import { apiClient, STORAGE_KEYS } from '../api/apiClient';
 import { NotificationManager } from '../notifications/NotificationManager';
 import { API_CONFIG } from '../../config/api.config';
@@ -148,14 +148,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (error?.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
         const msg = 'Google Play Services is not available or outdated on this device.';
         setAuthError(msg);
-        Alert.alert('Google Play Services', msg);
+        showAppDialog({
+          title: 'GOOGLE PLAY SERVICES',
+          subtitle: 'AUTH // SYSTEM CHECK',
+          message: msg,
+          tone: 'warning',
+        });
       } else {
         const msg =
           error?.response?.data?.message ||
           error?.message ||
           'Unable to sign in right now. Your local data remains safe on this device.';
         setAuthError(msg);
-        Alert.alert('Sign In Failed', msg);
+        showAppDialog({
+          title: 'SIGN IN FAILED',
+          subtitle: 'AUTH // ERROR',
+          message: msg,
+          tone: 'danger',
+        });
       }
       return false;
     } finally {

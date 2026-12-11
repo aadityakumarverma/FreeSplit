@@ -8,7 +8,6 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
-  Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -21,6 +20,7 @@ import { Button } from '../components/common/Button';
 import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
 import { AppIcon } from '../components/common/AppIcon';
 import { UserAvatar } from '../components/common/UserAvatar';
+import { useLocalDialog } from '../components/common/DialogContext';
 import { useGroups } from '../../data/groups/GroupContext';
 import { useExpenses } from '../../data/expenses/ExpenseContext';
 import { RootStackParamList } from '../../navigation/AppNavigator';
@@ -48,6 +48,7 @@ const PAYMENT_METHODS: PaymentOption[] = [
 export const SettleUpScreen: React.FC = () => {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const { showDialog, dialogElement } = useLocalDialog();
   const route = useRoute<RouteProps>();
   const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
@@ -185,7 +186,12 @@ export const SettleUpScreen: React.FC = () => {
       const msg =
         err instanceof Error ? err.message : 'Failed to record settlement.';
       setErrorBanner(msg);
-      Alert.alert('Error', msg);
+      showDialog({
+        title: 'SETTLEMENT FAILED',
+        subtitle: 'LEDGER // ERROR',
+        message: msg,
+        tone: 'danger',
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -546,6 +552,7 @@ export const SettleUpScreen: React.FC = () => {
           style={styles.submitButton}
         />
       </View>
+      {dialogElement}
     </View>
   );
 };

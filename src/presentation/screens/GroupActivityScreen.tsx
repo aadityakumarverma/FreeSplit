@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -23,6 +22,7 @@ import { useAuth } from '../../data/auth/AuthContext';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import { EXPENSE_CATEGORIES } from '../../domain/models/Expense';
 import { AppIcon } from '../components/common/AppIcon';
+import { useLocalDialog } from '../components/common/DialogContext';
 
 type RouteProps = RouteProp<RootStackParamList, 'GroupActivity'>;
 type NavigationProp = NativeStackNavigationProp<
@@ -33,6 +33,7 @@ type NavigationProp = NativeStackNavigationProp<
 export const GroupActivityScreen: React.FC = () => {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const { showDialog, dialogElement } = useLocalDialog();
   const route = useRoute<RouteProps>();
   const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
@@ -153,17 +154,21 @@ export const GroupActivityScreen: React.FC = () => {
         )
         .join('\n');
 
-      Alert.alert(
-        item.title,
-        `Amount: ${item.currencySymbol}${item.amount.toFixed(2)}\nPaid by: ${item.paidByName}\nCategory: ${item.category}\nDate: ${new Date(item.date).toLocaleString()}\n\nSplit Breakdown:\n${splitsSummary}${item.notes ? `\n\nNotes: ${item.notes}` : ''}`,
-        [{ text: 'Close', style: 'cancel' }],
-      );
+      showDialog({
+        title: item.title,
+        subtitle: `EXPENSE // ${item.category}`,
+        message: `Amount: ${item.currencySymbol}${item.amount.toFixed(2)}\nPaid by: ${item.paidByName}\nDate: ${new Date(item.date).toLocaleString()}\n\nSplit Breakdown:\n${splitsSummary}${item.notes ? `\n\nNotes: ${item.notes}` : ''}`,
+        tone: 'info',
+        actions: [{ text: 'Close', style: 'default' }],
+      });
     } else {
-      Alert.alert(
-        'Settlement Details',
-        `Transfer: ${item.fromMemberName} ➔ ${item.toMemberName}\nAmount: ${item.currencySymbol}${item.amount.toFixed(2)}\nMethod: ${item.paymentMethod}\nDate: ${new Date(item.date).toLocaleString()}${item.notes ? `\n\nNotes: ${item.notes}` : ''}`,
-        [{ text: 'Close', style: 'cancel' }],
-      );
+      showDialog({
+        title: 'SETTLEMENT DETAILS',
+        subtitle: `PAYMENT // ${item.paymentMethod}`,
+        message: `Transfer: ${item.fromMemberName} ➔ ${item.toMemberName}\nAmount: ${item.currencySymbol}${item.amount.toFixed(2)}\nMethod: ${item.paymentMethod}\nDate: ${new Date(item.date).toLocaleString()}${item.notes ? `\n\nNotes: ${item.notes}` : ''}`,
+        tone: 'success',
+        actions: [{ text: 'Close', style: 'default' }],
+      });
     }
   };
 
@@ -269,6 +274,7 @@ export const GroupActivityScreen: React.FC = () => {
           </View>
         )}
       </ScrollView>
+      {dialogElement}
     </View>
   );
 };

@@ -8,6 +8,7 @@ import {
 } from '@react-navigation/native';
 import { AppNavigator } from './src/navigation/AppNavigator';
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
+import { DialogProvider } from './src/presentation/components/common/DialogContext';
 import { AuthProvider } from './src/data/auth/AuthContext';
 import { SyncProvider } from './src/data/sync/SyncContext';
 import { GroupProvider } from './src/data/groups/GroupContext';
@@ -68,7 +69,9 @@ function App() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <AppContent />
+        <DialogProvider>
+          <AppContent />
+        </DialogProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );

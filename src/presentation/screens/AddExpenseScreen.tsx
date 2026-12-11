@@ -8,7 +8,6 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
-  Alert,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
@@ -22,6 +21,7 @@ import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
 import { GroupIcon } from '../components/common/GroupIcon';
 import { AppIcon } from '../components/common/AppIcon';
 import { UserAvatar } from '../components/common/UserAvatar';
+import { useLocalDialog } from '../components/common/DialogContext';
 import { useGroups } from '../../data/groups/GroupContext';
 import { useExpenses } from '../../data/expenses/ExpenseContext';
 import { useAuth } from '../../data/auth/AuthContext';
@@ -45,6 +45,7 @@ const CATEGORY_KEYS = Object.keys(EXPENSE_CATEGORIES) as ExpenseCategory[];
 export const AddExpenseScreen: React.FC = () => {
   const { colors, isNewspaper } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const { showDialog, dialogElement } = useLocalDialog();
   const route = useRoute<RouteProps>();
   const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
@@ -228,7 +229,12 @@ export const AddExpenseScreen: React.FC = () => {
       const msg =
         err instanceof Error ? err.message : 'Failed to save expense.';
       setErrorBanner(msg);
-      Alert.alert('Error', msg);
+      showDialog({
+        title: 'SAVE EXPENSE FAILED',
+        subtitle: 'EXPENSE // ERROR',
+        message: msg,
+        tone: 'danger',
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -643,6 +649,7 @@ export const AddExpenseScreen: React.FC = () => {
           style={styles.submitButton}
         />
       </View>
+      {dialogElement}
     </View>
   );
 };

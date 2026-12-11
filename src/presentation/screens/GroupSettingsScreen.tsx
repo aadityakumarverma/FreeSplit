@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   TextInput,
-  Alert,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
@@ -21,6 +20,7 @@ import { Button } from '../components/common/Button';
 import { ToggleRow } from '../components/common/ToggleRow';
 import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
 import { GroupIcon } from '../components/common/GroupIcon';
+import { useLocalDialog } from '../components/common/DialogContext';
 import { useGroups } from '../../data/groups/GroupContext';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import {
@@ -38,6 +38,7 @@ type NavigationProp = NativeStackNavigationProp<
 export const GroupSettingsScreen: React.FC = () => {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
+  const { showDialog, dialogElement } = useLocalDialog();
   const route = useRoute<RouteProps>();
   const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
@@ -85,7 +86,12 @@ export const GroupSettingsScreen: React.FC = () => {
 
   const handleSave = async () => {
     if (!name.trim()) {
-      Alert.alert('Validation Error', 'Group name cannot be empty.');
+      showDialog({
+        title: 'VALIDATION ERROR',
+        subtitle: 'GROUP // INPUT REQUIRED',
+        message: 'Group name cannot be empty.',
+        tone: 'warning',
+      });
       return;
     }
 
@@ -109,17 +115,24 @@ export const GroupSettingsScreen: React.FC = () => {
     } catch (err) {
       const msg =
         err instanceof Error ? err.message : 'Failed to update settings';
-      Alert.alert('Error', msg);
+      showDialog({
+        title: 'UPDATE FAILED',
+        subtitle: 'SETTINGS // ERROR',
+        message: msg,
+        tone: 'danger',
+      });
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleDeleteGroup = () => {
-    Alert.alert(
-      'Delete Group',
-      `Are you sure you want to delete "${group.name}"? This action cannot be undone.`,
-      [
+    showDialog({
+      title: 'DELETE GROUP',
+      subtitle: 'DANGER ZONE // PERMANENT ACTION',
+      message: `Are you sure you want to delete "${group.name}"? This action cannot be undone.`,
+      tone: 'danger',
+      actions: [
         { text: 'Cancel', style: 'cancel' },
         {
           text: 'Delete',
@@ -129,12 +142,17 @@ export const GroupSettingsScreen: React.FC = () => {
               await deleteGroup(group.id);
               navigation.navigate('Home');
             } catch {
-              Alert.alert('Error', 'Failed to delete group. Please try again.');
+              showDialog({
+                title: 'DELETE FAILED',
+                subtitle: 'GROUP // ERROR',
+                message: 'Failed to delete group. Please try again.',
+                tone: 'danger',
+              });
             }
           },
         },
       ],
-    );
+    });
   };
 
   return (
@@ -353,6 +371,7 @@ export const GroupSettingsScreen: React.FC = () => {
           style={styles.saveBtn}
         />
       </View>
+      {dialogElement}
     </View>
   );
 };
