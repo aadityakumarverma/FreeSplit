@@ -7,7 +7,7 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { Colors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 
 interface UserAvatarProps {
@@ -29,13 +29,17 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
   avatar,
   name,
   size = 34,
-  color = Colors.cyan,
-  backgroundColor = 'rgba(0, 217, 255, 0.12)',
-  borderColor = 'rgba(0, 217, 255, 0.4)',
+  color,
+  backgroundColor,
+  borderColor,
   borderWidth = 1.2,
   fontSize,
   style,
 }) => {
+  const { colors } = useTheme();
+  const resolvedColor = color ?? colors.cyan;
+  const resolvedBg = backgroundColor ?? colors.cyanSurface;
+  const resolvedBorder = borderColor ?? colors.borderCyan;
   const [imageFailed, setImageFailed] = useState(false);
 
   useEffect(() => {
@@ -58,8 +62,8 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor,
-          borderColor,
+          backgroundColor: resolvedBg,
+          borderColor: resolvedBorder,
           borderWidth,
         },
         style,
@@ -76,7 +80,7 @@ export const UserAvatar: React.FC<UserAvatarProps> = ({
         <Text
           style={[
             styles.initial,
-            { color, fontSize: resolvedFontSize },
+            { color: resolvedColor, fontSize: resolvedFontSize },
           ]}
           numberOfLines={1}
         >

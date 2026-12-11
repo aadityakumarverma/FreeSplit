@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,8 @@ import {
   Modal,
   TouchableOpacity,
 } from 'react-native';
-import { Colors } from '../../../theme/Colors';
+import { ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 import {
   CurrencyCode,
@@ -28,6 +29,9 @@ export const CurrencyPickerModal: React.FC<CurrencyPickerModalProps> = ({
   selectedCurrency,
   onSelectCurrency,
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <Modal
       visible={visible}
@@ -85,101 +89,102 @@ export const CurrencyPickerModal: React.FC<CurrencyPickerModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(2, 6, 11, 0.85)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  card: {
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 217, 255, 0.4)',
-    width: '100%',
-    padding: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  title: {
-    fontFamily: Typography.family.mono,
-    fontSize: 13,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-    color: Colors.cyan,
-  },
-  closeBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  closeText: {
-    color: Colors.textSecondary,
-    fontSize: 12,
-  },
-  listContainer: {
-    gap: 8,
-  },
-  currencyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.cardElevated,
-  },
-  currencyRowSelected: {
-    borderColor: Colors.cyan,
-    backgroundColor: 'rgba(0, 217, 255, 0.1)',
-  },
-  symbolBox: {
-    width: 38,
-    height: 38,
-    borderRadius: 8,
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  symbolText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 18,
-    fontWeight: '700',
-    color: Colors.cyan,
-  },
-  infoCol: {
-    flex: 1,
-  },
-  codeText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-  },
-  codeTextSelected: {
-    color: Colors.cyan,
-  },
-  nameText: {
-    fontFamily: Typography.family.body,
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginTop: 2,
-  },
-  checkText: {
-    color: Colors.cyan,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: colors.backdrop,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+    },
+    card: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.cyanBorder,
+      width: '100%',
+      padding: 20,
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 16,
+    },
+    title: {
+      fontFamily: Typography.family.mono,
+      fontSize: 13,
+      fontWeight: '700',
+      letterSpacing: 1.5,
+      color: colors.cyan,
+    },
+    closeBtn: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: colors.cyanSurface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    closeText: {
+      color: colors.textSecondary,
+      fontSize: 12,
+    },
+    listContainer: {
+      gap: 8,
+    },
+    currencyRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: 12,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.cardElevated,
+    },
+    currencyRowSelected: {
+      borderColor: colors.cyan,
+      backgroundColor: colors.cyanSurface,
+    },
+    symbolBox: {
+      width: 38,
+      height: 38,
+      borderRadius: 8,
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.borderCyan,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 12,
+    },
+    symbolText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 18,
+      fontWeight: '700',
+      color: colors.cyan,
+    },
+    infoCol: {
+      flex: 1,
+    },
+    codeText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.textPrimary,
+    },
+    codeTextSelected: {
+      color: colors.cyan,
+    },
+    nameText: {
+      fontFamily: Typography.family.body,
+      fontSize: 11,
+      color: colors.textSecondary,
+      marginTop: 2,
+    },
+    checkText: {
+      fontSize: 16,
+      color: colors.cyan,
+      fontWeight: '700',
+    },
+  });

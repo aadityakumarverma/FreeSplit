@@ -1,9 +1,16 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import { Colors } from '../../../theme/Colors';
+import { ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 
-export type StatusType = 'online' | 'synced' | 'pending' | 'error' | 'success' | 'optimized';
+export type StatusType =
+  | 'online'
+  | 'synced'
+  | 'pending'
+  | 'error'
+  | 'success'
+  | 'optimized';
 
 interface StatusBadgeProps {
   status: StatusType;
@@ -11,20 +18,24 @@ interface StatusBadgeProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const statusConfig: Record<StatusType, { color: string; defaultLabel: string; dot: string }> = {
-  online: { color: Colors.green, defaultLabel: 'ONLINE', dot: '●' },
-  synced: { color: Colors.cyan, defaultLabel: 'SYNCED', dot: '●' },
-  pending: { color: Colors.amber, defaultLabel: 'PENDING', dot: '◌' },
-  error: { color: Colors.danger, defaultLabel: 'ERROR', dot: '●' },
-  success: { color: Colors.green, defaultLabel: 'SUCCESS', dot: '●' },
-  optimized: { color: Colors.green, defaultLabel: 'OPTIMIZED', dot: '●' },
-};
+const getStatusConfig = (
+  colors: ThemeColors,
+): Record<StatusType, { color: string; defaultLabel: string; dot: string }> => ({
+  online: { color: colors.green, defaultLabel: 'ONLINE', dot: '●' },
+  synced: { color: colors.cyan, defaultLabel: 'SYNCED', dot: '●' },
+  pending: { color: colors.amber, defaultLabel: 'PENDING', dot: '◌' },
+  error: { color: colors.danger, defaultLabel: 'ERROR', dot: '●' },
+  success: { color: colors.green, defaultLabel: 'SUCCESS', dot: '●' },
+  optimized: { color: colors.green, defaultLabel: 'OPTIMIZED', dot: '●' },
+});
 
 export const StatusBadge: React.FC<StatusBadgeProps> = ({
   status,
   label,
   style,
 }) => {
+  const { colors } = useTheme();
+  const statusConfig = useMemo(() => getStatusConfig(colors), [colors]);
   const config = statusConfig[status];
   const displayLabel = label || config.defaultLabel;
 
@@ -34,7 +45,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
         styles.badge,
         {
           borderColor: `${config.color}40`,
-          backgroundColor: `${config.color}10`,
+          backgroundColor: `${config.color}15`,
         },
         style,
       ]}

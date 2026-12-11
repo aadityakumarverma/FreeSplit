@@ -10,7 +10,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Colors } from '../../theme/Colors';
+import { ThemeColors } from '../../theme/Colors';
+import { useTheme } from '../../theme/ThemeContext';
 import { Typography } from '../../theme/Typography';
 import { HudCard } from '../components/common/HudCard';
 import { Button } from '../components/common/Button';
@@ -30,6 +31,8 @@ type NavigationProp = NativeStackNavigationProp<
 >;
 
 export const GroupActivityScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const route = useRoute<RouteProps>();
   const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
@@ -44,14 +47,13 @@ export const GroupActivityScreen: React.FC = () => {
 
   const expenses = useMemo(
     () => (group ? getExpensesForGroup(group.id) : []),
-    [group, getExpensesForGroup]
+    [group, getExpensesForGroup],
   );
   const settlements = useMemo(
     () => (group ? getSettlementsForGroup(group.id) : []),
-    [group, getSettlementsForGroup]
+    [group, getSettlementsForGroup],
   );
 
-  // Combine and sort chronologically (newest first)
   const timelineItems = useMemo(() => {
     const list: Array<{
       id: string;
@@ -120,7 +122,7 @@ export const GroupActivityScreen: React.FC = () => {
     });
 
     list.sort(
-      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+      (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
     );
     return list;
   }, [expenses, settlements, currentUserId]);
@@ -145,19 +147,22 @@ export const GroupActivityScreen: React.FC = () => {
   const handleItemPress = (item: any, type: 'EXPENSE' | 'SETTLEMENT') => {
     if (type === 'EXPENSE') {
       const splitsSummary = item.splits
-        .map((s: any) => `• ${s.memberName}: ${item.currencySymbol}${s.amount.toFixed(2)}`)
+        .map(
+          (s: any) =>
+            `• ${s.memberName}: ${item.currencySymbol}${s.amount.toFixed(2)}`,
+        )
         .join('\n');
 
       Alert.alert(
         item.title,
         `Amount: ${item.currencySymbol}${item.amount.toFixed(2)}\nPaid by: ${item.paidByName}\nCategory: ${item.category}\nDate: ${new Date(item.date).toLocaleString()}\n\nSplit Breakdown:\n${splitsSummary}${item.notes ? `\n\nNotes: ${item.notes}` : ''}`,
-        [{ text: 'Close', style: 'cancel' }]
+        [{ text: 'Close', style: 'cancel' }],
       );
     } else {
       Alert.alert(
         'Settlement Details',
         `Transfer: ${item.fromMemberName} ➔ ${item.toMemberName}\nAmount: ${item.currencySymbol}${item.amount.toFixed(2)}\nMethod: ${item.paymentMethod}\nDate: ${new Date(item.date).toLocaleString()}${item.notes ? `\n\nNotes: ${item.notes}` : ''}`,
-        [{ text: 'Close', style: 'cancel' }]
+        [{ text: 'Close', style: 'cancel' }],
       );
     }
   };
@@ -166,7 +171,6 @@ export const GroupActivityScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      {/* Top Header */}
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
@@ -214,7 +218,8 @@ export const GroupActivityScreen: React.FC = () => {
             </View>
             <Text style={styles.emptyTitle}>NO ACTIVITY LOGGED YET</Text>
             <Text style={styles.emptySubtitle}>
-              Shared expenses and debt settlements recorded in this group will appear here.
+              Shared expenses and debt settlements recorded in this group will
+              appear here.
             </Text>
             <Button
               title="+ ADD FIRST EXPENSE"
@@ -237,7 +242,7 @@ export const GroupActivityScreen: React.FC = () => {
                   day: 'numeric',
                   hour: '2-digit',
                   minute: '2-digit',
-                }
+                },
               );
 
               return (
@@ -251,7 +256,9 @@ export const GroupActivityScreen: React.FC = () => {
                     <AppIcon
                       name={act.icon}
                       size={18}
-                      color={act.type === 'EXPENSE' ? Colors.cyan : Colors.green}
+                      color={
+                        act.type === 'EXPENSE' ? colors.cyan : colors.green
+                      }
                     />
                   }
                   onPress={() => handleItemPress(act.item, act.type)}
@@ -266,162 +273,163 @@ export const GroupActivityScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.bg,
-  },
-  centerContent: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  notFoundTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.danger,
-    letterSpacing: 1,
-    marginBottom: 8,
-  },
-  notFoundSubtitle: {
-    fontFamily: Typography.family.body,
-    fontSize: 13,
-    color: Colors.textSecondary,
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  returnButton: {
-    width: 200,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    backgroundColor: Colors.card,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  backArrow: {
-    fontFamily: Typography.family.mono,
-    fontSize: 22,
-    color: Colors.cyan,
-    lineHeight: 24,
-  },
-  headerInfo: {
-    flex: 1,
-  },
-  headerTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    letterSpacing: 1,
-  },
-  headerSubtitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    color: Colors.cyan,
-    letterSpacing: 1.2,
-    marginTop: 2,
-  },
-  headerBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-    backgroundColor: 'rgba(0, 217, 255, 0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 217, 255, 0.3)',
-  },
-  headerBadgeText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 11,
-    fontWeight: '700',
-    color: Colors.cyan,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
-  sectionHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  sectionTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.cyan,
-    letterSpacing: 1.5,
-  },
-  sectionCount: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    fontWeight: '700',
-    color: Colors.textMuted,
-    letterSpacing: 1,
-  },
-  emptyCard: {
-    alignItems: 'center',
-    paddingVertical: 32,
-    paddingHorizontal: 20,
-    marginTop: 10,
-  },
-  emptyIconCircle: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 14,
-  },
-  emptyIconText: {
-    fontSize: 22,
-    color: Colors.cyan,
-  },
-  emptyTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    color: Colors.textPrimary,
-    marginBottom: 6,
-  },
-  emptySubtitle: {
-    fontFamily: Typography.family.body,
-    fontSize: 12,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 18,
-    marginBottom: 18,
-  },
-  emptyBtn: {
-    width: 200,
-  },
-  timelineList: {
-    gap: 8,
-  },
-  rowItem: {
-    marginVertical: 4,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    centerContent: {
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 24,
+    },
+    notFoundTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.danger,
+      letterSpacing: 1,
+      marginBottom: 8,
+    },
+    notFoundSubtitle: {
+      fontFamily: Typography.family.body,
+      fontSize: 13,
+      color: colors.textSecondary,
+      marginBottom: 20,
+      textAlign: 'center',
+    },
+    returnButton: {
+      width: 200,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingBottom: 14,
+      backgroundColor: colors.card,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    backButton: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.borderCyan,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 12,
+    },
+    backArrow: {
+      fontFamily: Typography.family.mono,
+      fontSize: 22,
+      color: colors.cyan,
+      lineHeight: 24,
+    },
+    headerInfo: {
+      flex: 1,
+    },
+    headerTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.textPrimary,
+      letterSpacing: 1,
+    },
+    headerSubtitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      color: colors.cyan,
+      letterSpacing: 1.2,
+      marginTop: 2,
+    },
+    headerBadge: {
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 6,
+      backgroundColor: colors.cyanSurface,
+      borderWidth: 1,
+      borderColor: colors.borderCyan,
+    },
+    headerBadgeText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.cyan,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingHorizontal: 16,
+      paddingTop: 16,
+    },
+    sectionHeaderRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    sectionTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.cyan,
+      letterSpacing: 1.5,
+    },
+    sectionCount: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      fontWeight: '700',
+      color: colors.textMuted,
+      letterSpacing: 1,
+    },
+    emptyCard: {
+      alignItems: 'center',
+      paddingVertical: 32,
+      paddingHorizontal: 20,
+      marginTop: 10,
+    },
+    emptyIconCircle: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.borderCyan,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 14,
+    },
+    emptyIconText: {
+      fontSize: 22,
+      color: colors.cyan,
+    },
+    emptyTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 12,
+      fontWeight: '700',
+      letterSpacing: 1.2,
+      color: colors.textPrimary,
+      marginBottom: 6,
+    },
+    emptySubtitle: {
+      fontFamily: Typography.family.body,
+      fontSize: 12,
+      color: colors.textSecondary,
+      textAlign: 'center',
+      lineHeight: 18,
+      marginBottom: 18,
+    },
+    emptyBtn: {
+      width: 200,
+    },
+    timelineList: {
+      gap: 8,
+    },
+    rowItem: {
+      marginVertical: 4,
+    },
+  });

@@ -10,7 +10,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Colors } from '../../theme/Colors';
+import { ThemeColors } from '../../theme/Colors';
+import { useTheme } from '../../theme/ThemeContext';
 import { Typography } from '../../theme/Typography';
 import { TopAppBar } from '../components/common/TopAppBar';
 import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
@@ -35,6 +36,8 @@ import { RootStackParamList } from '../../navigation/AppNavigator';
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Home'>;
 
 export const HomeScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<NavigationProp>();
   const { user, isAuthenticated } = useAuth();
@@ -51,11 +54,12 @@ export const HomeScreen: React.FC = () => {
 
   const metrics = useMemo(
     () => getOverallMetrics(groups),
-    [getOverallMetrics, groups]
+    [getOverallMetrics, groups],
   );
 
   const groupCount = groups.length;
-  const groupCountStr = groupCount < 10 ? `0${groupCount} TOTAL` : `${groupCount} TOTAL`;
+  const groupCountStr =
+    groupCount < 10 ? `0${groupCount} TOTAL` : `${groupCount} TOTAL`;
   const statusLabel =
     groupCount > 0
       ? `SYSTEM READY // ${groupCount} GROUP${groupCount !== 1 ? 'S' : ''} ACTIVE`
@@ -68,7 +72,11 @@ export const HomeScreen: React.FC = () => {
     : isNegative
     ? `-₹${Math.abs(metrics.netBalance).toFixed(2)}`
     : `₹0.00`;
-  const netVariant = isPositive ? 'positive' : isNegative ? 'negative' : 'neutral';
+  const netVariant = isPositive
+    ? 'positive'
+    : isNegative
+    ? 'negative'
+    : 'neutral';
   const netSubtitle = isPositive
     ? `You are owed ₹${metrics.totalOwed.toFixed(2)} in total across your groups.`
     : isNegative
@@ -84,11 +92,9 @@ export const HomeScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      {/* Subtle particle background */}
       <ParticleBackground nodeCount={10} maxDistance={100} />
 
-      {/* Top App Header with proper insets */}
-      <View style={{ paddingTop: insets.top, backgroundColor: Colors.card }}>
+      <View style={[styles.topBarWrapper, { paddingTop: insets.top }]}>
         <TopAppBar
           title="FREESPLIT"
           subtitle={
@@ -108,7 +114,6 @@ export const HomeScreen: React.FC = () => {
         />
       </View>
 
-      {/* Global Login / Offline Sync Banner */}
       <AuthSyncBanner />
 
       <ScrollView
@@ -122,20 +127,22 @@ export const HomeScreen: React.FC = () => {
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={handleRefresh}
-            tintColor={Colors.cyan}
-            colors={[Colors.cyan]}
+            tintColor={colors.cyan}
+            colors={[colors.cyan]}
           />
         }
       >
-        {/* System Online Status */}
         <View style={styles.statusRow}>
           <StatusBadge
             status={isOnline ? 'online' : 'pending'}
-            label={isOnline ? statusLabel : `OFFLINE MODE // ${groupCount} GROUP${groupCount !== 1 ? 'S' : ''} LOCAL`}
+            label={
+              isOnline
+                ? statusLabel
+                : `OFFLINE MODE // ${groupCount} GROUP${groupCount !== 1 ? 'S' : ''} LOCAL`
+            }
           />
         </View>
 
-        {/* Financial Net Balance Card - Dynamic State */}
         <BalanceCard
           amount={netBalanceFormatted}
           label="OVERALL NET BALANCE"
@@ -144,7 +151,6 @@ export const HomeScreen: React.FC = () => {
           style={styles.mainBalanceCard}
         />
 
-        {/* Secondary Metrics Row - Dynamic Calculated Values */}
         <View style={styles.metricsRow}>
           <View style={styles.metricItem}>
             <BalanceCard
@@ -162,7 +168,6 @@ export const HomeScreen: React.FC = () => {
           </View>
         </View>
 
-        {/* Active Groups Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <View style={styles.sectionHeaderLeft}>
@@ -181,14 +186,14 @@ export const HomeScreen: React.FC = () => {
           </View>
 
           {groupCount === 0 ? (
-            /* Initial Empty State Card */
             <HudCard elevated style={styles.emptyCard}>
               <View style={styles.emptyIconCircle}>
                 <Text style={styles.emptyIconText}>⬡</Text>
               </View>
               <Text style={styles.emptyTitle}>NO ACTIVE GROUPS</Text>
               <Text style={styles.emptySubtitle}>
-                You haven't joined or created any groups yet. Create a group to start tracking and splitting shared expenses.
+                You haven't joined or created any groups yet. Create a group to
+                start tracking and splitting shared expenses.
               </Text>
               <Button
                 title="+ CREATE FIRST GROUP"
@@ -199,14 +204,15 @@ export const HomeScreen: React.FC = () => {
               />
             </HudCard>
           ) : (
-            /* Groups List */
             <View style={styles.groupList}>
               {groups.map((group) => {
                 const memberInitials = group.members.map(
-                  (m) => m.avatar || m.name.charAt(0).toUpperCase()
+                  (m) => m.avatar || m.name.charAt(0).toUpperCase(),
                 );
                 const summary = metrics.groupSummaries[group.id];
-                const groupTotal = summary ? summary.totalExpenses : (group.totalExpenses || 0);
+                const groupTotal = summary
+                  ? summary.totalExpenses
+                  : group.totalExpenses || 0;
 
                 return (
                   <GroupCard
@@ -235,7 +241,6 @@ export const HomeScreen: React.FC = () => {
           )}
         </View>
 
-        {/* Recent Transactions Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <View style={styles.sectionHeaderLeft}>
@@ -255,7 +260,8 @@ export const HomeScreen: React.FC = () => {
               </View>
               <Text style={styles.emptyTitle}>NO ACTIVITY YET</Text>
               <Text style={styles.emptySubtitle}>
-                Transactions, payments, and debt optimizations will appear here once expenses are added.
+                Transactions, payments, and debt optimizations will appear here
+                once expenses are added.
               </Text>
               <Button
                 title="+ ADD NEW EXPENSE"
@@ -263,7 +269,9 @@ export const HomeScreen: React.FC = () => {
                 size="default"
                 onPress={() => {
                   if (groupCount > 0) {
-                    navigation.navigate('AddExpense', { groupId: groups[0].id });
+                    navigation.navigate('AddExpense', {
+                      groupId: groups[0].id,
+                    });
                   } else {
                     navigation.navigate('CreateGroup');
                   }
@@ -275,10 +283,13 @@ export const HomeScreen: React.FC = () => {
             <View style={styles.activityList}>
               {metrics.recentActivities.map((act) => {
                 const isOwed = act.userNetEffect >= 0;
-                const formattedDate = new Date(act.date).toLocaleDateString(undefined, {
-                  month: 'short',
-                  day: 'numeric',
-                });
+                const formattedDate = new Date(act.date).toLocaleDateString(
+                  undefined,
+                  {
+                    month: 'short',
+                    day: 'numeric',
+                  },
+                );
                 return (
                   <TransactionRow
                     key={act.id}
@@ -290,11 +301,15 @@ export const HomeScreen: React.FC = () => {
                       <AppIcon
                         name={act.type === 'EXPENSE' ? 'receipt' : 'transfer'}
                         size={18}
-                        color={act.type === 'EXPENSE' ? Colors.cyan : Colors.green}
+                        color={
+                          act.type === 'EXPENSE' ? colors.cyan : colors.green
+                        }
                       />
                     }
                     onPress={() =>
-                      navigation.navigate('GroupDetails', { groupId: act.groupId })
+                      navigation.navigate('GroupDetails', {
+                        groupId: act.groupId,
+                      })
                     }
                   />
                 );
@@ -304,13 +319,11 @@ export const HomeScreen: React.FC = () => {
         </View>
       </ScrollView>
 
-      {/* Profile Details Modal */}
       <ProfileModal
         visible={profileVisible}
         onClose={() => setProfileVisible(false)}
       />
 
-      {/* Notifications & System Alerts Modal */}
       <NotificationsModal
         visible={notificationsVisible}
         onClose={() => setNotificationsVisible(false)}
@@ -322,119 +335,123 @@ export const HomeScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.bg,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  contentContainer: {
-    padding: 16,
-  },
-  statusRow: {
-    marginBottom: 14,
-  },
-  mainBalanceCard: {
-    marginBottom: 12,
-  },
-  metricsRow: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 20,
-  },
-  metricItem: {
-    flex: 1,
-  },
-  section: {
-    marginBottom: 22,
-  },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  sectionHeaderLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  headerCreateBtn: {
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    borderColor: 'rgba(0, 217, 255, 0.3)',
-    borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-  },
-  headerCreateText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    fontWeight: '700',
-    color: Colors.cyan,
-    letterSpacing: 1,
-  },
-  groupList: {
-    width: '100%',
-  },
-  createMoreBtn: {
-    marginTop: 8,
-  },
-  sectionTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 10,
-    letterSpacing: 1.5,
-    color: Colors.cyan,
-    fontWeight: '700',
-  },
-  sectionCount: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    letterSpacing: 1.2,
-    color: Colors.textMuted,
-  },
-  emptyCard: {
-    alignItems: 'center',
-    paddingVertical: 24,
-    paddingHorizontal: 20,
-  },
-  emptyIconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 12,
-  },
-  emptyIconText: {
-    fontSize: 20,
-    color: Colors.cyan,
-  },
-  emptyTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 1.2,
-    color: Colors.textPrimary,
-    marginBottom: 6,
-  },
-  emptySubtitle: {
-    fontFamily: Typography.family.body,
-    fontSize: 12,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 18,
-    marginBottom: 16,
-  },
-  emptyButton: {
-    width: '100%',
-  },
-  activityList: {
-    marginTop: 4,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    topBarWrapper: {
+      backgroundColor: colors.card,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    contentContainer: {
+      padding: 16,
+    },
+    statusRow: {
+      marginBottom: 14,
+    },
+    mainBalanceCard: {
+      marginBottom: 12,
+    },
+    metricsRow: {
+      flexDirection: 'row',
+      gap: 12,
+      marginBottom: 20,
+    },
+    metricItem: {
+      flex: 1,
+    },
+    section: {
+      marginBottom: 22,
+    },
+    sectionHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    sectionHeaderLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 10,
+    },
+    headerCreateBtn: {
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.borderCyan,
+      borderWidth: 1,
+      borderRadius: 6,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+    },
+    headerCreateText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      fontWeight: '700',
+      color: colors.cyan,
+      letterSpacing: 1,
+    },
+    groupList: {
+      width: '100%',
+    },
+    createMoreBtn: {
+      marginTop: 8,
+    },
+    sectionTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 10,
+      letterSpacing: 1.5,
+      color: colors.cyan,
+      fontWeight: '700',
+    },
+    sectionCount: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      letterSpacing: 1.2,
+      color: colors.textMuted,
+    },
+    emptyCard: {
+      alignItems: 'center',
+      paddingVertical: 24,
+      paddingHorizontal: 20,
+    },
+    emptyIconCircle: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.borderCyan,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginBottom: 12,
+    },
+    emptyIconText: {
+      fontSize: 20,
+      color: colors.cyan,
+    },
+    emptyTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 12,
+      fontWeight: '700',
+      letterSpacing: 1.2,
+      color: colors.textPrimary,
+      marginBottom: 6,
+    },
+    emptySubtitle: {
+      fontFamily: Typography.family.body,
+      fontSize: 12,
+      color: colors.textSecondary,
+      textAlign: 'center',
+      lineHeight: 18,
+      marginBottom: 16,
+    },
+    emptyButton: {
+      width: '100%',
+    },
+    activityList: {
+      marginTop: 4,
+    },
+  });

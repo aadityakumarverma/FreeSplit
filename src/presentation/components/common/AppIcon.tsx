@@ -1,5 +1,6 @@
 import React from 'react';
-import { Colors } from '../../../theme/Colors';
+import { ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import {
   BankIcon,
   BellIcon,
@@ -107,23 +108,49 @@ interface AppIconProps {
   isActive?: boolean;
 }
 
+const APP_ACCENT_KEY_MAP: Record<AppIconName, keyof ThemeColors> = {
+  bell: 'green',
+  warning: 'danger',
+  bolt: 'amber',
+  utilities: 'amber',
+  shield: 'green',
+  receipt: 'purple',
+  general: 'green',
+  transfer: 'green',
+  food: 'amber',
+  drinks: 'purple',
+  groceries: 'green',
+  shopping: 'purple',
+  entertainment: 'purple',
+  travel: 'purple',
+  services: 'amber',
+  rent: 'green',
+  upi: 'green',
+  cash: 'purple',
+  bank: 'amber',
+  card: 'green',
+};
+
 export const AppIcon: React.FC<AppIconProps> = ({
   name,
   size = 18,
-  color = Colors.cyan,
+  color,
   accentColor,
   isActive,
 }) => {
+  const { colors } = useTheme();
   const id = normalizeAppIcon(name);
   const IconComponent = APP_ICON_MAP[id];
+  const baseColor = color ?? colors.cyan;
   const resolvedColor =
-    id === 'warning' && color === Colors.cyan ? Colors.danger : color;
+    id === 'warning' && !color ? colors.danger : baseColor;
+  const resolvedAccent = accentColor ?? colors[APP_ACCENT_KEY_MAP[id]];
 
   return (
     <IconComponent
       size={size}
       color={resolvedColor}
-      accentColor={accentColor}
+      accentColor={resolvedAccent}
       isActive={isActive}
     />
   );

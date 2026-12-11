@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,8 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Colors } from '../../theme/Colors';
+import { ThemeColors } from '../../theme/Colors';
+import { useTheme } from '../../theme/ThemeContext';
 import { Typography } from '../../theme/Typography';
 import { AppLogo } from '../components/common/AppLogo';
 import { ParticleBackground } from '../components/common/ParticleBackground';
@@ -20,16 +21,18 @@ import { STORAGE_KEYS } from '../../data/api/apiClient';
 type NavigationProp = NativeStackNavigationProp<RootStackParamList, 'Cover'>;
 
 export const CoverScreen: React.FC = () => {
+  const { colors, displayFont } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, displayFont),
+    [colors, displayFont],
+  );
   const navigation = useNavigation<NavigationProp>();
 
-  // Animated loader dots
   const dot1Anim = useRef(new Animated.Value(0.3)).current;
   const dot2Anim = useRef(new Animated.Value(0.3)).current;
   const dot3Anim = useRef(new Animated.Value(0.3)).current;
 
-  // Staggered pulsing loader loop
   useEffect(() => {
-    // Disable Android hardware back press during splash screen
     const backHandler = BackHandler.addEventListener(
       'hardwareBackPress',
       () => true,
@@ -62,7 +65,6 @@ export const CoverScreen: React.FC = () => {
     anim2.start();
     anim3.start();
 
-    // Auto-navigate and replace splash screen so it is removed from the navigation stack
     let cancelled = false;
     const resolveTargetRoute = async (): Promise<'Home' | 'Onboarding'> => {
       try {
@@ -70,7 +72,9 @@ export const CoverScreen: React.FC = () => {
           AsyncStorage.getItem(STORAGE_KEYS.ONBOARDING_DONE),
           AsyncStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN),
         ]);
-        return onboardingDone === 'true' || Boolean(accessToken) ? 'Home' : 'Onboarding';
+        return onboardingDone === 'true' || Boolean(accessToken)
+          ? 'Home'
+          : 'Onboarding';
       } catch {
         return 'Onboarding';
       }
@@ -101,7 +105,9 @@ export const CoverScreen: React.FC = () => {
         AsyncStorage.getItem(STORAGE_KEYS.ACCESS_TOKEN),
       ]);
       navigation.replace(
-        onboardingDone === 'true' || Boolean(accessToken) ? 'Home' : 'Onboarding'
+        onboardingDone === 'true' || Boolean(accessToken)
+          ? 'Home'
+          : 'Onboarding',
       );
     } catch {
       navigation.replace('Onboarding');
@@ -114,34 +120,28 @@ export const CoverScreen: React.FC = () => {
       onPress={handlePress}
       style={styles.container}
     >
-      {/* Animated Moving Particles Background */}
       <ParticleBackground nodeCount={14} maxDistance={110} />
 
       <View style={styles.centerContent}>
-        {/* FreeSplit Brand Mark */}
         <AppLogo
           size={104}
           showWordmark={false}
           showGlow
-          elevated={false}
+          elevated
           style={styles.logo}
         />
 
-        {/* FreeSplit Wordmark */}
         <Text style={styles.brandTitle}>
           FREE<Text style={styles.brandAccent}>SPLIT</Text>
         </Text>
 
-        {/* Tagline */}
         <Text style={styles.tagline}>SPLIT SMARTER. SETTLE SIMPLER.</Text>
 
-        {/* Technical Specification Box */}
         <View style={styles.techBox}>
           <Text style={styles.techTitle}>FINANCIAL INTELLIGENCE SYSTEM</Text>
           <Text style={styles.techVersion}>VERSION 01.0</Text>
         </View>
 
-        {/* Three Horizontal Animated Loader Dots (Cyan, Purple, Green) */}
         <View style={styles.loaderRow}>
           <Animated.View
             style={[
@@ -200,85 +200,86 @@ export const CoverScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#02060B',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  centerContent: {
-    alignItems: 'center',
-    width: '100%',
-    paddingHorizontal: 24,
-  },
-  logo: {
-    marginBottom: 28,
-  },
-  brandTitle: {
-    fontFamily: Typography.family.display,
-    fontSize: 48,
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: 2,
-    lineHeight: 52,
-    textAlign: 'center',
-    marginBottom: 14,
-  },
-  brandAccent: {
-    color: Colors.cyan,
-  },
-  tagline: {
-    fontFamily: Typography.family.mono,
-    fontSize: 11,
-    color: '#8A98A8',
-    letterSpacing: 3.5,
-    textTransform: 'uppercase',
-    textAlign: 'center',
-    marginBottom: 28,
-  },
-  techBox: {
-    borderColor: 'rgba(0, 217, 255, 0.22)',
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingVertical: 10,
-    paddingHorizontal: 22,
-    backgroundColor: 'rgba(7, 17, 28, 0.85)',
-    alignItems: 'center',
-    marginBottom: 36,
-  },
-  techTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    letterSpacing: 2,
-    color: Colors.cyan,
-    fontWeight: '600',
-  },
-  techVersion: {
-    fontFamily: Typography.family.mono,
-    fontSize: 8,
-    letterSpacing: 1.5,
-    color: '#526273',
-    marginTop: 4,
-  },
-  loaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    height: 20,
-  },
-  loaderDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
-  },
-  dotCyan: {
-    backgroundColor: '#00D9FF',
-  },
-  dotPurple: {
-    backgroundColor: '#7C3CFF',
-  },
-  dotGreen: {
-    backgroundColor: '#00F5A0',
-  },
-});
+const createStyles = (colors: ThemeColors, displayFont: string) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.bg,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    centerContent: {
+      alignItems: 'center',
+      width: '100%',
+      paddingHorizontal: 24,
+    },
+    logo: {
+      marginBottom: 28,
+    },
+    brandTitle: {
+      fontFamily: displayFont,
+      fontSize: 48,
+      fontWeight: '800',
+      color: colors.textPrimary,
+      letterSpacing: 2,
+      lineHeight: 52,
+      textAlign: 'center',
+      marginBottom: 14,
+    },
+    brandAccent: {
+      color: colors.cyan,
+    },
+    tagline: {
+      fontFamily: Typography.family.mono,
+      fontSize: 11,
+      color: colors.textSecondary,
+      letterSpacing: 3.5,
+      textTransform: 'uppercase',
+      textAlign: 'center',
+      marginBottom: 28,
+    },
+    techBox: {
+      borderColor: colors.borderSubtle,
+      borderWidth: 1,
+      borderRadius: 8,
+      paddingVertical: 10,
+      paddingHorizontal: 22,
+      backgroundColor: colors.card,
+      alignItems: 'center',
+      marginBottom: 36,
+    },
+    techTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      letterSpacing: 2,
+      color: colors.cyan,
+      fontWeight: '600',
+    },
+    techVersion: {
+      fontFamily: Typography.family.mono,
+      fontSize: 8,
+      letterSpacing: 1.5,
+      color: colors.textMuted,
+      marginTop: 4,
+    },
+    loaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      height: 20,
+    },
+    loaderDot: {
+      width: 7,
+      height: 7,
+      borderRadius: 3.5,
+    },
+    dotCyan: {
+      backgroundColor: colors.cyan,
+    },
+    dotPurple: {
+      backgroundColor: colors.purple,
+    },
+    dotGreen: {
+      backgroundColor: colors.green,
+    },
+  });

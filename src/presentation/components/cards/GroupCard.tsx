@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,8 @@ import {
   ViewStyle,
   StyleProp,
 } from 'react-native';
-import { Colors } from '../../../theme/Colors';
+import { ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 import { HudCard } from '../common/HudCard';
 import { UserAvatar } from '../common/UserAvatar';
@@ -23,14 +24,6 @@ interface GroupCardProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const AVATAR_COLORS = [
-  Colors.cyan,
-  Colors.purple,
-  Colors.green,
-  Colors.amber,
-  Colors.danger,
-];
-
 export const GroupCard: React.FC<GroupCardProps> = ({
   name,
   icon,
@@ -41,6 +34,18 @@ export const GroupCard: React.FC<GroupCardProps> = ({
   onPress,
   style,
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const avatarColors = useMemo(
+    () => [
+      colors.cyan,
+      colors.purple,
+      colors.green,
+      colors.amber,
+      colors.danger,
+    ],
+    [colors],
+  );
   const displayAvatars = memberInitials.slice(0, Math.min(members, 5));
 
   return (
@@ -76,7 +81,7 @@ export const GroupCard: React.FC<GroupCardProps> = ({
 
         <View style={styles.avatarStack}>
           {displayAvatars.map((avatarVal, i) => {
-            const color = AVATAR_COLORS[i % AVATAR_COLORS.length];
+            const color = avatarColors[i % avatarColors.length];
             return (
               <UserAvatar
                 key={i}
@@ -100,78 +105,79 @@ export const GroupCard: React.FC<GroupCardProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  wrapper: {
-    marginVertical: 6,
-    width: '100%',
-  },
-  card: {
-    padding: 16,
-  },
-  activeCard: {
-    borderColor: 'rgba(0, 217, 255, 0.4)',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 14,
-  },
-  titleRow: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: 10,
-  },
-  iconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 10,
-  },
-  titleContainer: {
-    flex: 1,
-  },
-  name: {
-    fontFamily: Typography.family.mono,
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    letterSpacing: 0.5,
-    marginBottom: 3,
-  },
-  members: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    letterSpacing: 1,
-    color: Colors.textMuted,
-  },
-  totalContainer: {
-    alignItems: 'flex-end',
-  },
-  total: {
-    fontFamily: Typography.family.mono,
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.cyan,
-  },
-  totalLabel: {
-    fontFamily: Typography.family.mono,
-    fontSize: 8,
-    letterSpacing: 1,
-    color: Colors.textMuted,
-    marginTop: 2,
-  },
-  avatarStack: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  overlapAvatar: {
-    marginLeft: -8,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    wrapper: {
+      marginVertical: 6,
+      width: '100%',
+    },
+    card: {
+      padding: 16,
+    },
+    activeCard: {
+      borderColor: colors.borderCyan,
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      marginBottom: 14,
+    },
+    titleRow: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginRight: 10,
+    },
+    iconBox: {
+      width: 36,
+      height: 36,
+      borderRadius: 10,
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.borderCyan,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 10,
+    },
+    titleContainer: {
+      flex: 1,
+    },
+    name: {
+      fontFamily: Typography.family.mono,
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.textPrimary,
+      letterSpacing: 0.5,
+      marginBottom: 3,
+    },
+    members: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      letterSpacing: 1,
+      color: colors.textMuted,
+    },
+    totalContainer: {
+      alignItems: 'flex-end',
+    },
+    total: {
+      fontFamily: Typography.family.mono,
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.cyan,
+    },
+    totalLabel: {
+      fontFamily: Typography.family.mono,
+      fontSize: 8,
+      letterSpacing: 1,
+      color: colors.textMuted,
+      marginTop: 2,
+    },
+    avatarStack: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    overlapAvatar: {
+      marginLeft: -8,
+    },
+  });

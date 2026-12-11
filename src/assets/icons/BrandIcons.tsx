@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { IconProps } from './types';
+import { useTheme } from '../../theme/ThemeContext';
 
 export const GoogleSvgIcon: React.FC<IconProps> = ({
   size = 20,
@@ -26,70 +27,76 @@ export const GoogleSvgIcon: React.FC<IconProps> = ({
   </Svg>
 );
 
-export const OrbitalNetworkSvg: React.FC<IconProps> = (props) => (
-  <Svg width={260} height={230} viewBox="0 0 260 230" fill="none" {...props}>
-    <Circle
-      cx={130}
-      cy={115}
-      r={90}
-      stroke="rgba(0, 217, 255, 0.12)"
-      strokeWidth={1}
-    />
-    <Circle
-      cx={130}
-      cy={115}
-      r={55}
-      stroke="rgba(0, 217, 255, 0.08)"
-      strokeWidth={0.8}
-      strokeDasharray="4 4"
-    />
-    <Line
-      x1={130}
-      y1={115}
-      x2={130}
-      y2={32}
-      stroke="rgba(0, 217, 255, 0.22)"
-      strokeWidth={0.9}
-      strokeDasharray="3 3"
-    />
-    <Line
-      x1={130}
-      y1={115}
-      x2={202}
-      y2={88}
-      stroke="rgba(0, 217, 255, 0.22)"
-      strokeWidth={0.9}
-      strokeDasharray="3 3"
-    />
-    <Line
-      x1={130}
-      y1={115}
-      x2={182}
-      y2={175}
-      stroke="rgba(0, 217, 255, 0.22)"
-      strokeWidth={0.9}
-      strokeDasharray="3 3"
-    />
-    <Line
-      x1={130}
-      y1={115}
-      x2={78}
-      y2={175}
-      stroke="rgba(0, 217, 255, 0.22)"
-      strokeWidth={0.9}
-      strokeDasharray="3 3"
-    />
-    <Line
-      x1={130}
-      y1={115}
-      x2={58}
-      y2={85}
-      stroke="rgba(0, 217, 255, 0.22)"
-      strokeWidth={0.9}
-      strokeDasharray="3 3"
-    />
-    <Circle cx={100} cy={60} r={2} fill="#00F5A0" fillOpacity={0.6} />
-    <Circle cx={220} cy={65} r={1.5} fill="#7C3CFF" fillOpacity={0.5} />
-    <Circle cx={105} cy={140} r={2} fill="#00F5A0" fillOpacity={0.5} />
-  </Svg>
-);
+export const OrbitalNetworkSvg: React.FC<IconProps> = (props) => {
+  const { colors } = useTheme();
+  const lineStroke = useMemo(() => colors.cyanBorder, [colors]);
+  const ringStroke = useMemo(() => colors.borderSubtle, [colors]);
+
+  return (
+    <Svg width={260} height={230} viewBox="0 0 260 230" fill="none" {...props}>
+      <Circle
+        cx={130}
+        cy={115}
+        r={90}
+        stroke={ringStroke}
+        strokeWidth={1}
+      />
+      <Circle
+        cx={130}
+        cy={115}
+        r={55}
+        stroke={ringStroke}
+        strokeWidth={0.8}
+        strokeDasharray="4 4"
+      />
+      <Line
+        x1={130}
+        y1={115}
+        x2={130}
+        y2={32}
+        stroke={lineStroke}
+        strokeWidth={0.9}
+        strokeDasharray="3 3"
+      />
+      <Line
+        x1={130}
+        y1={115}
+        x2={202}
+        y2={88}
+        stroke={lineStroke}
+        strokeWidth={0.9}
+        strokeDasharray="3 3"
+      />
+      <Line
+        x1={130}
+        y1={115}
+        x2={182}
+        y2={175}
+        stroke={lineStroke}
+        strokeWidth={0.9}
+        strokeDasharray="3 3"
+      />
+      <Line
+        x1={130}
+        y1={115}
+        x2={78}
+        y2={175}
+        stroke={lineStroke}
+        strokeWidth={0.9}
+        strokeDasharray="3 3"
+      />
+      <Line
+        x1={130}
+        y1={115}
+        x2={58}
+        y2={85}
+        stroke={lineStroke}
+        strokeWidth={0.9}
+        strokeDasharray="3 3"
+      />
+      <Circle cx={100} cy={60} r={2} fill={colors.green} fillOpacity={0.6} />
+      <Circle cx={220} cy={65} r={1.5} fill={colors.purple} fillOpacity={0.5} />
+      <Circle cx={105} cy={140} r={2} fill={colors.green} fillOpacity={0.5} />
+    </Svg>
+  );
+};

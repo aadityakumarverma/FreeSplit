@@ -1,5 +1,6 @@
 import React from 'react';
-import { Colors } from '../../../theme/Colors';
+import { ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import {
   CoupleGroupIcon,
   DiningGroupIcon,
@@ -78,20 +79,36 @@ interface GroupIconProps {
   isActive?: boolean;
 }
 
+const GROUP_ACCENT_KEY_MAP: Record<GroupIconId, keyof ThemeColors> = {
+  friends: 'green',
+  travel: 'purple',
+  home: 'green',
+  couple: 'purple',
+  family: 'green',
+  office: 'amber',
+  other: 'purple',
+  dining: 'amber',
+  party: 'purple',
+  vault: 'green',
+  roadtrip: 'amber',
+  sports: 'green',
+};
+
 export const GroupIcon: React.FC<GroupIconProps> = ({
   icon,
   size = 20,
-  color = Colors.cyan,
+  color,
   accentColor,
   isActive,
 }) => {
+  const { colors } = useTheme();
   const id = normalizeGroupIconId(icon);
   const IconComponent = GROUP_ICON_MAP[id];
   return (
     <IconComponent
       size={size}
-      color={color}
-      accentColor={accentColor}
+      color={color ?? colors.cyan}
+      accentColor={accentColor ?? colors[GROUP_ACCENT_KEY_MAP[id]]}
       isActive={isActive}
     />
   );

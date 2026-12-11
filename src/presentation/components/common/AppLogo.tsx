@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
@@ -9,7 +9,8 @@ import {
   TextStyle,
   StyleProp,
 } from 'react-native';
-import { Colors } from '../../../theme/Colors';
+import { DarkColors, ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 
 const FREESPLIT_ICON = require('../../../assets/icons/freesplit-icon.png');
@@ -41,6 +42,12 @@ export const AppLogo: React.FC<AppLogoProps> = ({
   wordmarkStyle,
   testID = 'app-logo',
 }) => {
+  const { colors, displayFont } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, displayFont),
+    [colors, displayFont],
+  );
+
   // Subtle rounded-2xl (16px) edge blending on standard/card sizes, scaled cleanly for compact badges
   const cornerRadius = size >= 40 ? 16 : Math.max(8, Math.round(size * 0.32));
   const wordmarkFontSize = Math.max(15, Math.round(size * 0.48));
@@ -123,60 +130,62 @@ export const AppLogo: React.FC<AppLogoProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowLayout: {
-    flexDirection: 'row',
-  },
-  columnLayout: {
-    flexDirection: 'column',
-  },
-  iconWrapper: {
-    overflow: 'hidden',
-    backgroundColor: Colors.bg,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  elevatedBlend: {
-    borderWidth: 1,
-    borderColor: 'rgba(0, 217, 255, 0.14)',
-  },
-  glowShadow: {
-    shadowColor: Colors.cyan,
-    shadowOpacity: 0.45,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 8,
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-  },
-  rowTextWrap: {
-    marginLeft: 10,
-  },
-  stackedTextWrap: {
-    marginTop: 12,
-    alignItems: 'center',
-  },
-  wordmark: {
-    fontFamily: Typography.family.display,
-    fontWeight: '800',
-    letterSpacing: 0.8,
-    color: Colors.textPrimary,
-  },
-  wordmarkAccent: {
-    color: Colors.cyan,
-  },
-  subtitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    letterSpacing: 1.4,
-    color: Colors.cyan,
-    marginTop: 2,
-    textTransform: 'uppercase',
-  },
-});
+const createStyles = (colors: ThemeColors, displayFont: string) =>
+  StyleSheet.create({
+    container: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    rowLayout: {
+      flexDirection: 'row',
+    },
+    columnLayout: {
+      flexDirection: 'column',
+    },
+    iconWrapper: {
+      overflow: 'hidden',
+      // Icon PNG has a dark-navy #02060B canvas; keep that backing inside the rounded tile
+      backgroundColor: DarkColors.bg,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    elevatedBlend: {
+      borderWidth: 1,
+      borderColor: colors.borderSubtle,
+    },
+    glowShadow: {
+      shadowColor: colors.cyan,
+      shadowOpacity: 0.45,
+      shadowRadius: 18,
+      shadowOffset: { width: 0, height: 0 },
+      elevation: 8,
+    },
+    image: {
+      width: '100%',
+      height: '100%',
+    },
+    rowTextWrap: {
+      marginLeft: 10,
+    },
+    stackedTextWrap: {
+      marginTop: 12,
+      alignItems: 'center',
+    },
+    wordmark: {
+      fontFamily: displayFont,
+      fontWeight: '800',
+      letterSpacing: 0.8,
+      color: colors.textPrimary,
+    },
+    wordmarkAccent: {
+      color: colors.cyan,
+    },
+    subtitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      letterSpacing: 1.4,
+      color: colors.cyan,
+      marginTop: 2,
+      textTransform: 'uppercase',
+    },
+  });

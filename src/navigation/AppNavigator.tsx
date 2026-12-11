@@ -1,6 +1,6 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Colors } from '../theme/Colors';
+import { useTheme } from '../theme/ThemeContext';
 import { CoverScreen } from '../presentation/screens/CoverScreen';
 import { OnboardingScreen } from '../presentation/screens/OnboardingScreen';
 import { HomeScreen } from '../presentation/screens/HomeScreen';
@@ -31,12 +31,13 @@ export type RootStackParamList = {
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export const AppNavigator: React.FC = () => {
+  const { colors } = useTheme();
   return (
     <Stack.Navigator
       initialRouteName="Cover"
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: Colors.bg },
+        contentStyle: { backgroundColor: colors.bg },
         animation: 'slide_from_right',
       }}
     >

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   TouchableOpacity,
@@ -10,10 +10,16 @@ import {
   StyleProp,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { Colors, Gradients } from '../../../theme/Colors';
+import { ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 
-export type ButtonVariant = 'primary' | 'gradient' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant =
+  | 'primary'
+  | 'gradient'
+  | 'secondary'
+  | 'ghost'
+  | 'danger';
 export type ButtonSize = 'sm' | 'default' | 'lg';
 
 interface ButtonProps {
@@ -41,6 +47,17 @@ export const Button: React.FC<ButtonProps> = ({
   style,
   textStyle,
 }) => {
+  const { colors, gradients, isDark } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const variantButtonStyles = useMemo(
+    () => createVariantButtonStyles(colors),
+    [colors],
+  );
+  const variantTextStyles = useMemo(
+    () => createVariantTextStyles(colors, isDark),
+    [colors, isDark],
+  );
+
   const content = children || (
     <View style={styles.innerContentRow}>
       {icon && <View style={styles.iconContainer}>{icon}</View>}
@@ -68,7 +85,11 @@ export const Button: React.FC<ButtonProps> = ({
         style={[styles.wrapper, style]}
       >
         <LinearGradient
-          colors={disabled ? ['#0D1B28', '#0D1B28'] : (Gradients.primary as unknown as string[])}
+          colors={
+            disabled
+              ? [colors.disabledButtonBg, colors.disabledButtonBg]
+              : (gradients.primary as unknown as string[])
+          }
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[
@@ -78,7 +99,10 @@ export const Button: React.FC<ButtonProps> = ({
           ]}
         >
           {loading ? (
-            <ActivityIndicator size="small" color="#02060B" />
+            <ActivityIndicator
+              size="small"
+              color={colors.gradientButtonText}
+            />
           ) : (
             content
           )}
@@ -103,7 +127,7 @@ export const Button: React.FC<ButtonProps> = ({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={variant === 'primary' ? Colors.cyan : Colors.textPrimary}
+          color={variant === 'primary' ? colors.cyan : colors.textPrimary}
         />
       ) : (
         content
@@ -112,45 +136,46 @@ export const Button: React.FC<ButtonProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  wrapper: {
-    width: '100%',
-  },
-  baseButton: {
-    borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexDirection: 'row',
-    width: '100%',
-  },
-  innerContentRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconContainer: {
-    marginRight: 10,
-  },
-  baseText: {
-    fontFamily: Typography.family.mono,
-    fontWeight: '700',
-    letterSpacing: 2.2,
-    textTransform: 'uppercase',
-  },
-  disabledButton: {
-    opacity: 0.5,
-  },
-  disabledGradientButton: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  disabledText: {
-    opacity: 0.6,
-  },
-  disabledGradientText: {
-    color: Colors.textSecondary,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    wrapper: {
+      width: '100%',
+    },
+    baseButton: {
+      borderRadius: 12,
+      alignItems: 'center',
+      justifyContent: 'center',
+      flexDirection: 'row',
+      width: '100%',
+    },
+    innerContentRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    iconContainer: {
+      marginRight: 10,
+    },
+    baseText: {
+      fontFamily: Typography.family.mono,
+      fontWeight: '700',
+      letterSpacing: 2.2,
+      textTransform: 'uppercase',
+    },
+    disabledButton: {
+      opacity: 0.5,
+    },
+    disabledGradientButton: {
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    disabledText: {
+      opacity: 0.6,
+    },
+    disabledGradientText: {
+      color: colors.textSecondary,
+    },
+  });
 
 const sizeButtonStyles = StyleSheet.create({
   sm: {
@@ -179,44 +204,46 @@ const sizeTextStyles = StyleSheet.create({
   },
 });
 
-const variantButtonStyles = StyleSheet.create({
-  primary: {
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    borderColor: 'rgba(0, 217, 255, 0.45)',
-    borderWidth: 1.2,
-  },
-  gradient: {},
-  secondary: {
-    backgroundColor: 'rgba(124, 60, 255, 0.12)',
-    borderColor: 'rgba(124, 60, 255, 0.4)',
-    borderWidth: 1,
-  },
-  ghost: {
-    backgroundColor: 'transparent',
-    borderColor: Colors.border,
-    borderWidth: 1,
-  },
-  danger: {
-    backgroundColor: 'rgba(255, 77, 109, 0.1)',
-    borderColor: 'rgba(255, 77, 109, 0.4)',
-    borderWidth: 1,
-  },
-});
+const createVariantButtonStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    primary: {
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.borderCyan,
+      borderWidth: 1.2,
+    },
+    gradient: {},
+    secondary: {
+      backgroundColor: colors.purpleSurface,
+      borderColor: colors.purpleBorder,
+      borderWidth: 1,
+    },
+    ghost: {
+      backgroundColor: 'transparent',
+      borderColor: colors.border,
+      borderWidth: 1,
+    },
+    danger: {
+      backgroundColor: colors.dangerSurface,
+      borderColor: colors.dangerBorder,
+      borderWidth: 1,
+    },
+  });
 
-const variantTextStyles = StyleSheet.create({
-  primary: {
-    color: '#00D9FF',
-  },
-  gradient: {
-    color: '#02060B',
-  },
-  secondary: {
-    color: '#A77BFF',
-  },
-  ghost: {
-    color: Colors.textSecondary,
-  },
-  danger: {
-    color: Colors.danger,
-  },
-});
+const createVariantTextStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
+    primary: {
+      color: colors.cyan,
+    },
+    gradient: {
+      color: colors.gradientButtonText,
+    },
+    secondary: {
+      color: isDark ? '#A77BFF' : colors.purple,
+    },
+    ghost: {
+      color: colors.textSecondary,
+    },
+    danger: {
+      color: colors.danger,
+    },
+  });

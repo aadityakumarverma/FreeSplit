@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,8 @@ import {
   ViewStyle,
   StyleProp,
 } from 'react-native';
-import { Colors } from '../../../theme/Colors';
+import { ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 
 interface InputProps extends TextInputProps {
@@ -30,6 +31,8 @@ export const Input: React.FC<InputProps> = ({
   placeholder,
   ...rest
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [isFocused, setIsFocused] = useState(false);
 
   const hasError = Boolean(errorMessage);
@@ -51,7 +54,7 @@ export const Input: React.FC<InputProps> = ({
         <TextInput
           style={[styles.input, prefix ? styles.inputWithPrefix : undefined]}
           placeholder={placeholder}
-          placeholderTextColor={Colors.textMuted}
+          placeholderTextColor={colors.textMuted}
           editable={editable}
           value={value}
           onFocus={(e) => {
@@ -71,71 +74,66 @@ export const Input: React.FC<InputProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    marginBottom: 16,
-    width: '100%',
-  },
-  label: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    letterSpacing: 1.5,
-    color: Colors.textMuted,
-    textTransform: 'uppercase',
-    marginBottom: 6,
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.cardElevated,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    minHeight: 46,
-  },
-  focused: {
-    borderColor: 'rgba(0, 217, 255, 0.6)',
-    shadowColor: Colors.cyan,
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 0 },
-    elevation: 4,
-  },
-  error: {
-    borderColor: 'rgba(255, 77, 109, 0.6)',
-    shadowColor: Colors.danger,
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 0 },
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-  prefix: {
-    fontFamily: Typography.family.mono,
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.cyan,
-    marginRight: 8,
-  },
-  input: {
-    flex: 1,
-    fontFamily: Typography.family.body,
-    fontSize: 14,
-    color: Colors.textPrimary,
-    paddingVertical: 10,
-  },
-  inputWithPrefix: {
-    fontFamily: Typography.family.mono,
-    fontSize: 15,
-    fontWeight: '500',
-  },
-  errorText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    color: Colors.danger,
-    letterSpacing: 0.8,
-    marginTop: 4,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      marginBottom: 16,
+      width: '100%',
+    },
+    label: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      letterSpacing: 1.5,
+      color: colors.textMuted,
+      textTransform: 'uppercase',
+      marginBottom: 6,
+    },
+    inputContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.cardElevated,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 10,
+      paddingHorizontal: 14,
+      minHeight: 48,
+    },
+    focused: {
+      borderColor: colors.cyan,
+      shadowColor: colors.cyan,
+      shadowOffset: { width: 0, height: 0 },
+      shadowOpacity: 0.25,
+      shadowRadius: 8,
+    },
+    error: {
+      borderColor: colors.danger,
+    },
+    disabled: {
+      opacity: 0.6,
+    },
+    prefix: {
+      fontFamily: Typography.family.mono,
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.cyan,
+      marginRight: 8,
+    },
+    input: {
+      flex: 1,
+      fontFamily: Typography.family.body,
+      fontSize: 15,
+      color: colors.textPrimary,
+      paddingVertical: 10,
+    },
+    inputWithPrefix: {
+      fontFamily: Typography.family.mono,
+      fontSize: 18,
+      fontWeight: '700',
+    },
+    errorText: {
+      fontFamily: Typography.family.body,
+      fontSize: 11,
+      color: colors.danger,
+      marginTop: 4,
+    },
+  });

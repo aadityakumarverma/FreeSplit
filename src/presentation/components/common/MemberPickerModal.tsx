@@ -8,7 +8,8 @@ import {
   FlatList,
   TextInput,
 } from 'react-native';
-import { Colors } from '../../../theme/Colors';
+import { ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 import { Contact, GroupMember } from '../../../domain/models/Group';
 import { MockContactRepository } from '../../../data/repositories/MockContactRepository';
@@ -18,20 +19,14 @@ import { UserAvatar } from './UserAvatar';
 interface MemberPickerModalProps {
   visible: boolean;
   onClose: () => void;
-  selectedMembers: Array<Pick<GroupMember, 'id' | 'name' | 'email' | 'avatar' | 'role'>>;
+  selectedMembers: Array<
+    Pick<GroupMember, 'id' | 'name' | 'email' | 'avatar' | 'role'>
+  >;
   onToggleMember: (contact: Contact) => void;
   ownerId?: string;
 }
 
 const contactRepo = new MockContactRepository();
-
-const AVATAR_COLORS = [
-  Colors.cyan,
-  Colors.purple,
-  Colors.green,
-  Colors.amber,
-  Colors.danger,
-];
 
 export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
   visible,
@@ -40,6 +35,19 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
   onToggleMember,
   ownerId,
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+  const avatarColors = useMemo(
+    () => [
+      colors.cyan,
+      colors.purple,
+      colors.green,
+      colors.amber,
+      colors.danger,
+    ],
+    [colors],
+  );
+
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [customName, setCustomName] = useState('');
@@ -55,7 +63,7 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
 
   const selectedIds = useMemo(
     () => new Set(selectedMembers.map((m) => m.id)),
-    [selectedMembers]
+    [selectedMembers],
   );
 
   const filteredContacts = useMemo(() => {
@@ -63,8 +71,7 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
     if (!q) return contacts;
     return contacts.filter(
       (c) =>
-        c.name.toLowerCase().includes(q) ||
-        c.email.toLowerCase().includes(q)
+        c.name.toLowerCase().includes(q) || c.email.toLowerCase().includes(q),
     );
   }, [contacts, searchQuery]);
 
@@ -75,7 +82,9 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
     const newContact: Contact = {
       id: `custom_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
       name: trimmed,
-      email: customEmail.trim() || `${trimmed.toLowerCase().replace(/\s+/g, '')}@example.com`,
+      email:
+        customEmail.trim() ||
+        `${trimmed.toLowerCase().replace(/\s+/g, '')}@example.com`,
       avatar: trimmed.charAt(0).toUpperCase(),
     };
 
@@ -99,7 +108,8 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
             <View>
               <Text style={styles.title}>SELECT MEMBERS</Text>
               <Text style={styles.subtitle}>
-                {selectedMembers.length} MEMBER{selectedMembers.length !== 1 ? 'S' : ''} SELECTED
+                {selectedMembers.length} MEMBER
+                {selectedMembers.length !== 1 ? 'S' : ''} SELECTED
               </Text>
             </View>
             <TouchableOpacity
@@ -117,7 +127,7 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
             <TextInput
               style={styles.searchInput}
               placeholder="Search by name or email..."
-              placeholderTextColor={Colors.textMuted}
+              placeholderTextColor={colors.textMuted}
               value={searchQuery}
               onChangeText={setSearchQuery}
               autoCapitalize="none"
@@ -137,7 +147,9 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
             activeOpacity={0.7}
           >
             <Text style={styles.manualToggleText}>
-              {showManualAdd ? '− HIDE MANUAL ENTRY' : '+ ADD CUSTOM MEMBER BY NAME'}
+              {showManualAdd
+                ? '− HIDE MANUAL ENTRY'
+                : '+ ADD CUSTOM MEMBER BY NAME'}
             </Text>
           </TouchableOpacity>
 
@@ -146,14 +158,14 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
               <TextInput
                 style={styles.manualInput}
                 placeholder="Member full name (e.g. John Doe)"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
                 value={customName}
                 onChangeText={setCustomName}
               />
               <TextInput
                 style={styles.manualInput}
                 placeholder="Email (optional)"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
                 value={customEmail}
                 onChangeText={setCustomEmail}
                 keyboardType="email-address"
@@ -183,7 +195,7 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
             renderItem={({ item, index }) => {
               const isOwner = item.id === ownerId || item.email === ownerId;
               const isSelected = selectedIds.has(item.id) || isOwner;
-              const color = AVATAR_COLORS[index % AVATAR_COLORS.length];
+              const color = avatarColors[index % avatarColors.length];
 
               return (
                 <TouchableOpacity
@@ -211,7 +223,9 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
                       <Text style={styles.contactName}>{item.name}</Text>
                       {isOwner && (
                         <View style={styles.ownerBadge}>
-                          <Text style={styles.ownerBadgeText}>YOU // OWNER</Text>
+                          <Text style={styles.ownerBadgeText}>
+                            YOU // OWNER
+                          </Text>
                         </View>
                       )}
                     </View>
@@ -249,206 +263,207 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(2, 6, 11, 0.85)',
-    justifyContent: 'flex-end',
-  },
-  modalCard: {
-    backgroundColor: Colors.card,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    borderTopWidth: 1.5,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
-    borderColor: 'rgba(0, 217, 255, 0.4)',
-    maxHeight: '88%',
-    paddingTop: 20,
-    paddingHorizontal: 20,
-    paddingBottom: 24,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  title: {
-    fontFamily: Typography.family.mono,
-    fontSize: 14,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-    color: Colors.cyan,
-  },
-  subtitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    color: Colors.textMuted,
-    letterSpacing: 1,
-    marginTop: 2,
-  },
-  closeButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  closeIcon: {
-    color: Colors.textSecondary,
-    fontSize: 14,
-    fontFamily: Typography.family.mono,
-  },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.cardElevated,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    height: 42,
-    marginBottom: 12,
-  },
-  searchPrefix: {
-    color: Colors.cyan,
-    fontSize: 16,
-    marginRight: 8,
-  },
-  searchInput: {
-    flex: 1,
-    color: Colors.textPrimary,
-    fontFamily: Typography.family.body,
-    fontSize: 13,
-    paddingVertical: 4,
-  },
-  clearText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    letterSpacing: 1,
-    color: Colors.textMuted,
-  },
-  manualToggleRow: {
-    paddingVertical: 8,
-    marginBottom: 6,
-  },
-  manualToggleText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 10,
-    letterSpacing: 1,
-    color: Colors.cyan,
-  },
-  manualAddBox: {
-    backgroundColor: Colors.cardElevated,
-    borderColor: 'rgba(0, 217, 255, 0.2)',
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 12,
-  },
-  manualInput: {
-    backgroundColor: Colors.bg,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    color: Colors.textPrimary,
-    fontFamily: Typography.family.body,
-    fontSize: 13,
-    marginBottom: 10,
-  },
-  listContent: {
-    paddingBottom: 16,
-  },
-  contactRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: 'transparent',
-    marginBottom: 6,
-    backgroundColor: Colors.cardElevated,
-  },
-  contactRowSelected: {
-    borderColor: 'rgba(0, 217, 255, 0.3)',
-    backgroundColor: 'rgba(0, 217, 255, 0.06)',
-  },
-  avatarGap: {
-    marginRight: 12,
-  },
-  infoCol: {
-    flex: 1,
-  },
-  nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  contactName: {
-    fontFamily: Typography.family.body,
-    fontSize: 13,
-    fontWeight: '600',
-    color: Colors.textPrimary,
-  },
-  ownerBadge: {
-    backgroundColor: 'rgba(0, 245, 160, 0.12)',
-    borderColor: 'rgba(0, 245, 160, 0.3)',
-    borderWidth: 0.8,
-    borderRadius: 4,
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-  },
-  ownerBadgeText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 8,
-    color: Colors.green,
-    fontWeight: '700',
-  },
-  contactEmail: {
-    fontFamily: Typography.family.mono,
-    fontSize: 10,
-    color: Colors.textMuted,
-    marginTop: 2,
-  },
-  checkbox: {
-    width: 22,
-    height: 22,
-    borderRadius: 6,
-    borderWidth: 1.2,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: Colors.bg,
-  },
-  checkboxSelected: {
-    borderColor: Colors.cyan,
-    backgroundColor: 'rgba(0, 217, 255, 0.2)',
-  },
-  checkboxDisabled: {
-    opacity: 0.6,
-  },
-  checkMark: {
-    color: Colors.cyan,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  emptyContainer: {
-    alignItems: 'center',
-    paddingVertical: 32,
-  },
-  emptyText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 11,
-    color: Colors.textMuted,
-  },
-  footer: {
-    marginTop: 10,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: colors.backdrop,
+      justifyContent: 'flex-end',
+    },
+    modalCard: {
+      backgroundColor: colors.card,
+      borderTopLeftRadius: 20,
+      borderTopRightRadius: 20,
+      borderTopWidth: 1.5,
+      borderLeftWidth: 1,
+      borderRightWidth: 1,
+      borderColor: colors.cyanBorder,
+      maxHeight: '88%',
+      paddingTop: 20,
+      paddingHorizontal: 20,
+      paddingBottom: 24,
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 16,
+    },
+    title: {
+      fontFamily: Typography.family.mono,
+      fontSize: 14,
+      fontWeight: '700',
+      letterSpacing: 1.5,
+      color: colors.cyan,
+    },
+    subtitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      color: colors.textMuted,
+      letterSpacing: 1,
+      marginTop: 2,
+    },
+    closeButton: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      backgroundColor: colors.cyanSurface,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    closeIcon: {
+      color: colors.textSecondary,
+      fontSize: 14,
+      fontFamily: Typography.family.mono,
+    },
+    searchBar: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.cardElevated,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 10,
+      paddingHorizontal: 12,
+      height: 42,
+      marginBottom: 12,
+    },
+    searchPrefix: {
+      color: colors.cyan,
+      fontSize: 16,
+      marginRight: 8,
+    },
+    searchInput: {
+      flex: 1,
+      color: colors.textPrimary,
+      fontFamily: Typography.family.body,
+      fontSize: 13,
+      paddingVertical: 4,
+    },
+    clearText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      letterSpacing: 1,
+      color: colors.textMuted,
+    },
+    manualToggleRow: {
+      paddingVertical: 8,
+      marginBottom: 6,
+    },
+    manualToggleText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 10,
+      letterSpacing: 1,
+      color: colors.cyan,
+    },
+    manualAddBox: {
+      backgroundColor: colors.cardElevated,
+      borderColor: colors.borderSubtle,
+      borderWidth: 1,
+      borderRadius: 10,
+      padding: 12,
+      marginBottom: 12,
+    },
+    manualInput: {
+      backgroundColor: colors.bg,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 8,
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+      color: colors.textPrimary,
+      fontFamily: Typography.family.body,
+      fontSize: 13,
+      marginBottom: 10,
+    },
+    listContent: {
+      paddingBottom: 16,
+    },
+    contactRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: 'transparent',
+      marginBottom: 6,
+      backgroundColor: colors.cardElevated,
+    },
+    contactRowSelected: {
+      borderColor: colors.cyanBorder,
+      backgroundColor: colors.cyanSurface,
+    },
+    avatarGap: {
+      marginRight: 12,
+    },
+    infoCol: {
+      flex: 1,
+    },
+    nameRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    contactName: {
+      fontFamily: Typography.family.body,
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.textPrimary,
+    },
+    ownerBadge: {
+      backgroundColor: colors.greenSurface,
+      borderColor: colors.greenBorder,
+      borderWidth: 0.8,
+      borderRadius: 4,
+      paddingHorizontal: 5,
+      paddingVertical: 1,
+    },
+    ownerBadgeText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 8,
+      color: colors.green,
+      fontWeight: '700',
+    },
+    contactEmail: {
+      fontFamily: Typography.family.mono,
+      fontSize: 10,
+      color: colors.textMuted,
+      marginTop: 2,
+    },
+    checkbox: {
+      width: 22,
+      height: 22,
+      borderRadius: 6,
+      borderWidth: 1.2,
+      borderColor: colors.border,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.bg,
+    },
+    checkboxSelected: {
+      borderColor: colors.cyan,
+      backgroundColor: colors.cyanSurfaceStrong,
+    },
+    checkboxDisabled: {
+      opacity: 0.6,
+    },
+    checkMark: {
+      color: colors.cyan,
+      fontSize: 12,
+      fontWeight: '700',
+    },
+    emptyContainer: {
+      alignItems: 'center',
+      paddingVertical: 32,
+    },
+    emptyText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 11,
+      color: colors.textMuted,
+    },
+    footer: {
+      marginTop: 10,
+    },
+  });

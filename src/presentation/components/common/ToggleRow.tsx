@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,8 @@ import {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import { Colors } from '../../../theme/Colors';
+import { ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 
 interface ToggleRowProps {
@@ -29,7 +30,10 @@ export const ToggleRow: React.FC<ToggleRowProps> = ({
   style,
   disabled = false,
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const desc = description || subtitle;
+
   return (
     <View style={[styles.container, style]}>
       <View style={styles.textContainer}>
@@ -41,41 +45,42 @@ export const ToggleRow: React.FC<ToggleRowProps> = ({
         onValueChange={onValueChange}
         disabled={disabled}
         trackColor={{
-          false: '#102231',
-          true: 'rgba(0, 217, 255, 0.4)',
+          false: colors.switchTrackOff,
+          true: colors.cyanBorder,
         }}
-        thumbColor={value ? Colors.cyan : Colors.textMuted}
+        thumbColor={value ? colors.cyan : colors.textMuted}
       />
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0, 217, 255, 0.08)',
-  },
-  textContainer: {
-    flex: 1,
-    marginRight: 16,
-  },
-  title: {
-    fontFamily: Typography.family.mono,
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1,
-    color: Colors.textPrimary,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-  },
-  description: {
-    fontFamily: Typography.family.body,
-    fontSize: 12,
-    color: Colors.textSecondary,
-    lineHeight: 16,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.subtleBorder,
+    },
+    textContainer: {
+      flex: 1,
+      marginRight: 16,
+    },
+    title: {
+      fontFamily: Typography.family.mono,
+      fontSize: 11,
+      fontWeight: '700',
+      letterSpacing: 1,
+      color: colors.textPrimary,
+      textTransform: 'uppercase',
+      marginBottom: 4,
+    },
+    description: {
+      fontFamily: Typography.family.body,
+      fontSize: 12,
+      color: colors.textSecondary,
+      lineHeight: 16,
+    },
+  });

@@ -6,12 +6,19 @@ const monoFont = Platform.select({
   default: 'monospace',
 });
 
+const editorialSerifFont = Platform.select({
+  ios: 'Georgia',
+  android: 'serif',
+  default: 'serif',
+});
+
 export const Typography = {
   // Font Families
   family: {
     display: Platform.OS === 'ios' ? 'System' : 'sans-serif',
     body: Platform.OS === 'ios' ? 'System' : 'sans-serif',
     mono: monoFont,
+    serif: editorialSerifFont,
   },
 
   // Headings

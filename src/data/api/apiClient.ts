@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   USER_PROFILE: 'freesplit_user_profile',
   FCM_TOKEN: 'freesplit_fcm_token',
   ONBOARDING_DONE: 'freesplit_onboarding_done',
+  THEME_MODE: 'freesplit_theme_mode',
   SYNC_QUEUE: '@freesplit_sync_queue_v1',
   SYNC_ID_MAP: '@freesplit_sync_id_map_v1',
   LAST_SYNCED_AT: '@freesplit_last_synced_at_v1',

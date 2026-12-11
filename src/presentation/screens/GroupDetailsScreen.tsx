@@ -9,7 +9,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Colors } from '../../theme/Colors';
+import { ThemeColors } from '../../theme/Colors';
+import { useTheme } from '../../theme/ThemeContext';
 import { Typography } from '../../theme/Typography';
 import { HudCard } from '../components/common/HudCard';
 import { BalanceCard } from '../components/cards/BalanceCard';
@@ -31,6 +32,8 @@ type NavigationProp = NativeStackNavigationProp<
 >;
 
 export const GroupDetailsScreen: React.FC = () => {
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => createStyles(colors, isDark), [colors, isDark]);
   const route = useRoute<RouteProps>();
   const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
@@ -91,7 +94,6 @@ export const GroupDetailsScreen: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      {/* Top Header */}
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
         <TouchableOpacity
           onPress={() => navigation.navigate('Home')}
@@ -140,7 +142,6 @@ export const GroupDetailsScreen: React.FC = () => {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Toast feedback banner */}
         {toastMessage && (
           <View style={styles.toastCard}>
             <Text style={styles.toastIcon}>✓</Text>
@@ -151,7 +152,6 @@ export const GroupDetailsScreen: React.FC = () => {
           </View>
         )}
 
-        {/* Group Hero Card */}
         <HudCard elevated style={styles.heroCard}>
           <View style={styles.heroTop}>
             <View style={styles.heroIconBox}>
@@ -200,7 +200,6 @@ export const GroupDetailsScreen: React.FC = () => {
           </View>
         </HudCard>
 
-        {/* Financial Overview Cards */}
         <View style={styles.section}>
           <Text style={styles.sectionHeader}>FINANCIAL OVERVIEW</Text>
 
@@ -217,14 +216,18 @@ export const GroupDetailsScreen: React.FC = () => {
               <BalanceCard
                 amount={`${symbol}${(summary?.userOwed || 0).toFixed(2)}`}
                 label="YOU ARE OWED"
-                variant={summary && summary.userOwed > 0 ? 'positive' : 'neutral'}
+                variant={
+                  summary && summary.userOwed > 0 ? 'positive' : 'neutral'
+                }
               />
             </View>
             <View style={styles.metricItem}>
               <BalanceCard
                 amount={`${symbol}${(summary?.userOwes || 0).toFixed(2)}`}
                 label="YOU OWE"
-                variant={summary && summary.userOwes > 0 ? 'negative' : 'neutral'}
+                variant={
+                  summary && summary.userOwes > 0 ? 'negative' : 'neutral'
+                }
               />
             </View>
           </View>
@@ -247,7 +250,6 @@ export const GroupDetailsScreen: React.FC = () => {
           </View>
         </View>
 
-        {/* Primary Action */}
         <View style={styles.actionSection}>
           <Button
             title="+ ADD EXPENSE"
@@ -259,7 +261,6 @@ export const GroupDetailsScreen: React.FC = () => {
             style={styles.primaryActionBtn}
           />
 
-          {/* Secondary Actions Grid */}
           <View style={styles.actionsGrid}>
             <Button
               title="SETTLE UP"
@@ -301,12 +302,12 @@ export const GroupDetailsScreen: React.FC = () => {
           </View>
         </View>
 
-        {/* Debt Minimization / Settlement Plan (if any active debts exist) */}
         {summary && summary.debts.length > 0 && (
           <View style={styles.section}>
             <View style={styles.membersHeaderRow}>
               <Text style={styles.sectionHeader}>
-                DEBT SETTLEMENT PLAN {group.settings?.simplifyDebts ? '(OPTIMIZED)' : '(DIRECT)'}
+                DEBT SETTLEMENT PLAN{' '}
+                {group.settings?.simplifyDebts ? '(OPTIMIZED)' : '(DIRECT)'}
               </Text>
             </View>
             <HudCard elevated style={styles.debtsCard}>
@@ -334,7 +335,8 @@ export const GroupDetailsScreen: React.FC = () => {
                   </View>
                   <View style={styles.debtRight}>
                     <Text style={styles.debtAmount}>
-                      {symbol}{debt.amount.toFixed(2)}
+                      {symbol}
+                      {debt.amount.toFixed(2)}
                     </Text>
                     <View style={styles.settleMiniBadge}>
                       <Text style={styles.settleMiniBadgeText}>SETTLE ➔</Text>
@@ -346,7 +348,6 @@ export const GroupDetailsScreen: React.FC = () => {
           </View>
         )}
 
-        {/* Members List Section */}
         <View style={styles.section}>
           <View style={styles.membersHeaderRow}>
             <Text style={styles.sectionHeader}>
@@ -372,10 +373,10 @@ export const GroupDetailsScreen: React.FC = () => {
                 ? `-${symbol}${Math.abs(memBal).toFixed(2)}`
                 : 'SETTLED';
               const memBalColor = isMemPos
-                ? Colors.green
+                ? colors.green
                 : isMemNeg
-                ? Colors.danger
-                : Colors.textMuted;
+                ? colors.danger
+                : colors.textMuted;
 
               return (
                 <View
@@ -389,16 +390,12 @@ export const GroupDetailsScreen: React.FC = () => {
                     avatar={member.avatar}
                     name={member.name}
                     size={36}
-                    color={isOwner ? Colors.green : Colors.cyan}
+                    color={isOwner ? colors.green : colors.cyan}
                     borderColor={
-                      isOwner
-                        ? 'rgba(0, 245, 160, 0.5)'
-                        : 'rgba(0, 217, 255, 0.4)'
+                      isOwner ? colors.greenBorder : colors.borderCyan
                     }
                     backgroundColor={
-                      isOwner
-                        ? 'rgba(0, 245, 160, 0.12)'
-                        : 'rgba(0, 217, 255, 0.1)'
+                      isOwner ? colors.greenSurface : colors.cyanSurface
                     }
                     borderWidth={1.2}
                     fontSize={13}
@@ -445,7 +442,6 @@ export const GroupDetailsScreen: React.FC = () => {
         </View>
       </ScrollView>
 
-      {/* Invite Modal */}
       <InviteModal
         visible={inviteModalVisible}
         onClose={() => setInviteModalVisible(false)}
@@ -456,411 +452,409 @@ export const GroupDetailsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.bg,
-  },
-  centerContent: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  notFoundTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.danger,
-    letterSpacing: 1,
-    marginBottom: 8,
-  },
-  notFoundSubtitle: {
-    fontFamily: Typography.family.body,
-    fontSize: 13,
-    color: Colors.textSecondary,
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  returnButton: {
-    width: 200,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    backgroundColor: Colors.card,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  backArrow: {
-    color: Colors.cyan,
-    fontSize: 24,
-    fontWeight: '600',
-    marginTop: -2,
-  },
-  headerInfo: {
-    flex: 1,
-  },
-  headerTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    letterSpacing: 0.8,
-  },
-  headerSubtitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 8,
-    color: Colors.cyan,
-    letterSpacing: 1.2,
-    marginTop: 2,
-  },
-  headerRightActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  headerShareBtn: {
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-  },
-  headerShareText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    fontWeight: '700',
-    color: Colors.cyan,
-    letterSpacing: 1,
-  },
-  headerSettingsBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerSettingsText: {
-    fontSize: 14,
-    color: Colors.cyan,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  contentContainer: {
-    padding: 16,
-  },
-  toastCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 245, 160, 0.12)',
-    borderColor: 'rgba(0, 245, 160, 0.4)',
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-    marginBottom: 16,
-  },
-  toastIcon: {
-    color: Colors.green,
-    fontSize: 14,
-    fontWeight: '700',
-    marginRight: 8,
-  },
-  toastText: {
-    flex: 1,
-    fontFamily: Typography.family.mono,
-    fontSize: 10,
-    color: Colors.green,
-    letterSpacing: 0.5,
-  },
-  toastClose: {
-    color: Colors.textMuted,
-    fontSize: 12,
-    padding: 4,
-  },
-  heroCard: {
-    marginBottom: 16,
-    padding: 16,
-  },
-  heroTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  heroIconBox: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    backgroundColor: 'rgba(0, 217, 255, 0.1)',
-    borderColor: 'rgba(0, 217, 255, 0.35)',
-    borderWidth: 1.2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 14,
-  },
-  heroIcon: {
-    fontSize: 26,
-  },
-  heroMeta: {
-    flex: 1,
-  },
-  groupName: {
-    fontFamily: Typography.family.mono,
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    letterSpacing: 0.5,
-    marginBottom: 6,
-  },
-  badgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  currencyBadge: {
-    backgroundColor: 'rgba(124, 60, 255, 0.15)',
-    borderColor: 'rgba(124, 60, 255, 0.35)',
-    borderWidth: 0.8,
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  currencyBadgeText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    fontWeight: '600',
-    color: '#A77BFF',
-    letterSpacing: 0.8,
-  },
-  groupDescription: {
-    fontFamily: Typography.family.body,
-    fontSize: 12,
-    color: Colors.textSecondary,
-    lineHeight: 18,
-    marginBottom: 12,
-  },
-  detailsDivider: {
-    height: 1,
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    marginVertical: 10,
-  },
-  quickStatsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  quickStatItem: {
-    alignItems: 'center',
-  },
-  quickStatLabel: {
-    fontFamily: Typography.family.mono,
-    fontSize: 8,
-    color: Colors.textMuted,
-    letterSpacing: 1,
-    marginBottom: 2,
-  },
-  quickStatValue: {
-    fontFamily: Typography.family.mono,
-    fontSize: 11,
-    fontWeight: '700',
-    color: Colors.cyan,
-  },
-  section: {
-    marginBottom: 18,
-  },
-  sectionHeader: {
-    fontFamily: Typography.family.mono,
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.cyan,
-    letterSpacing: 1.5,
-    marginBottom: 10,
-  },
-  mainBalanceCard: {
-    marginBottom: 10,
-  },
-  metricsRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 10,
-  },
-  metricItem: {
-    flex: 1,
-  },
-  actionSection: {
-    marginBottom: 20,
-  },
-  primaryActionBtn: {
-    width: '100%',
-    marginBottom: 10,
-  },
-  actionsGrid: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 10,
-  },
-  gridBtn: {
-    flex: 1,
-  },
-  membersHeaderRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  inviteLinkText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    color: Colors.cyan,
-    letterSpacing: 1,
-    fontWeight: '700',
-  },
-  membersCard: {
-    paddingVertical: 6,
-    paddingHorizontal: 14,
-  },
-  memberRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0, 217, 255, 0.06)',
-  },
-  memberRowLast: {
-    borderBottomWidth: 0,
-  },
-  memberAvatarGap: {
-    marginRight: 10,
-  },
-  memberInfo: {
-    flex: 1,
-  },
-  memberNameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  memberName: {
-    fontFamily: Typography.family.body,
-    fontSize: 13,
-    fontWeight: '600',
-    color: Colors.textPrimary,
-  },
-  roleBadge: {
-    paddingHorizontal: 5,
-    paddingVertical: 1,
-    borderRadius: 3,
-    borderWidth: 0.8,
-  },
-  roleBadgeOwner: {
-    backgroundColor: 'rgba(0, 245, 160, 0.1)',
-    borderColor: 'rgba(0, 245, 160, 0.3)',
-  },
-  roleBadgeMember: {
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-  },
-  roleBadgeText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 7,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-  },
-  roleTextOwner: {
-    color: Colors.green,
-  },
-  roleTextMember: {
-    color: Colors.cyan,
-  },
-  memberEmail: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    color: Colors.textMuted,
-    marginTop: 1,
-  },
-  memberBalance: {
-    fontFamily: Typography.family.mono,
-    fontSize: 11,
-    color: Colors.cyan,
-    fontWeight: '700',
-  },
-  debtsCard: {
-    paddingVertical: 4,
-    paddingHorizontal: 14,
-  },
-  debtRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0, 217, 255, 0.08)',
-  },
-  debtRowLast: {
-    borderBottomWidth: 0,
-  },
-  debtInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-    marginRight: 10,
-  },
-  debtFrom: {
-    fontFamily: Typography.family.body,
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.danger,
-  },
-  debtArrow: {
-    fontFamily: Typography.family.mono,
-    fontSize: 10,
-    color: Colors.textMuted,
-  },
-  debtTo: {
-    fontFamily: Typography.family.body,
-    fontSize: 12,
-    fontWeight: '600',
-    color: Colors.green,
-  },
-  debtAmount: {
-    fontFamily: Typography.family.mono,
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.cyan,
-  },
-  debtRight: {
-    alignItems: 'flex-end',
-    gap: 4,
-  },
-  settleMiniBadge: {
-    backgroundColor: 'rgba(0, 245, 160, 0.12)',
-    borderColor: 'rgba(0, 245, 160, 0.35)',
-    borderWidth: 0.8,
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-  },
-  settleMiniBadgeText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 8,
-    fontWeight: '700',
-    color: Colors.green,
-    letterSpacing: 0.8,
-  },
-});
+const createStyles = (colors: ThemeColors, isDark: boolean) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    centerContent: {
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 24,
+    },
+    notFoundTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.danger,
+      letterSpacing: 1,
+      marginBottom: 8,
+    },
+    notFoundSubtitle: {
+      fontFamily: Typography.family.body,
+      fontSize: 13,
+      color: colors.textSecondary,
+      marginBottom: 20,
+      textAlign: 'center',
+    },
+    returnButton: {
+      width: 200,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingBottom: 14,
+      backgroundColor: colors.card,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    backButton: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.borderCyan,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 12,
+    },
+    backArrow: {
+      color: colors.cyan,
+      fontSize: 24,
+      fontWeight: '600',
+      marginTop: -2,
+    },
+    headerInfo: {
+      flex: 1,
+    },
+    headerTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.textPrimary,
+      letterSpacing: 0.8,
+    },
+    headerSubtitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 8,
+      color: colors.cyan,
+      letterSpacing: 1.2,
+      marginTop: 2,
+    },
+    headerRightActions: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    headerShareBtn: {
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.borderCyan,
+      borderWidth: 1,
+      borderRadius: 8,
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+    },
+    headerShareText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      fontWeight: '700',
+      color: colors.cyan,
+      letterSpacing: 1,
+    },
+    headerSettingsBtn: {
+      width: 32,
+      height: 32,
+      borderRadius: 8,
+      backgroundColor: colors.subtleSurface,
+      borderColor: colors.borderCyan,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    headerSettingsText: {
+      fontSize: 14,
+      color: colors.cyan,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    contentContainer: {
+      padding: 16,
+    },
+    toastCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.greenSurface,
+      borderColor: colors.greenBorder,
+      borderWidth: 1,
+      borderRadius: 10,
+      padding: 12,
+      marginBottom: 16,
+    },
+    toastIcon: {
+      color: colors.green,
+      fontSize: 14,
+      fontWeight: '700',
+      marginRight: 8,
+    },
+    toastText: {
+      flex: 1,
+      fontFamily: Typography.family.mono,
+      fontSize: 10,
+      color: colors.green,
+      letterSpacing: 0.5,
+    },
+    toastClose: {
+      color: colors.textMuted,
+      fontSize: 12,
+      padding: 4,
+    },
+    heroCard: {
+      marginBottom: 16,
+      padding: 16,
+    },
+    heroTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    heroIconBox: {
+      width: 52,
+      height: 52,
+      borderRadius: 14,
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.borderCyan,
+      borderWidth: 1.2,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 14,
+    },
+    heroMeta: {
+      flex: 1,
+    },
+    groupName: {
+      fontFamily: Typography.family.mono,
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.textPrimary,
+      letterSpacing: 0.5,
+      marginBottom: 6,
+    },
+    badgeRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    currencyBadge: {
+      backgroundColor: colors.purpleSurface,
+      borderColor: colors.purpleBorder,
+      borderWidth: 0.8,
+      borderRadius: 4,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+    },
+    currencyBadgeText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      fontWeight: '600',
+      color: isDark ? '#A77BFF' : colors.purple,
+      letterSpacing: 0.8,
+    },
+    groupDescription: {
+      fontFamily: Typography.family.body,
+      fontSize: 12,
+      color: colors.textSecondary,
+      lineHeight: 18,
+      marginBottom: 12,
+    },
+    detailsDivider: {
+      height: 1,
+      backgroundColor: colors.subtleBorder,
+      marginVertical: 10,
+    },
+    quickStatsRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+    },
+    quickStatItem: {
+      alignItems: 'center',
+    },
+    quickStatLabel: {
+      fontFamily: Typography.family.mono,
+      fontSize: 8,
+      color: colors.textMuted,
+      letterSpacing: 1,
+      marginBottom: 2,
+    },
+    quickStatValue: {
+      fontFamily: Typography.family.mono,
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.cyan,
+    },
+    section: {
+      marginBottom: 18,
+    },
+    sectionHeader: {
+      fontFamily: Typography.family.mono,
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.cyan,
+      letterSpacing: 1.5,
+      marginBottom: 10,
+    },
+    mainBalanceCard: {
+      marginBottom: 10,
+    },
+    metricsRow: {
+      flexDirection: 'row',
+      gap: 10,
+      marginBottom: 10,
+    },
+    metricItem: {
+      flex: 1,
+    },
+    actionSection: {
+      marginBottom: 20,
+    },
+    primaryActionBtn: {
+      width: '100%',
+      marginBottom: 10,
+    },
+    actionsGrid: {
+      flexDirection: 'row',
+      gap: 10,
+      marginBottom: 10,
+    },
+    gridBtn: {
+      flex: 1,
+    },
+    membersHeaderRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 8,
+    },
+    inviteLinkText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      color: colors.cyan,
+      letterSpacing: 1,
+      fontWeight: '700',
+    },
+    membersCard: {
+      paddingVertical: 6,
+      paddingHorizontal: 14,
+    },
+    memberRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.subtleBorder,
+    },
+    memberRowLast: {
+      borderBottomWidth: 0,
+    },
+    memberAvatarGap: {
+      marginRight: 10,
+    },
+    memberInfo: {
+      flex: 1,
+    },
+    memberNameRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    memberName: {
+      fontFamily: Typography.family.body,
+      fontSize: 13,
+      fontWeight: '600',
+      color: colors.textPrimary,
+    },
+    roleBadge: {
+      paddingHorizontal: 5,
+      paddingVertical: 1,
+      borderRadius: 3,
+      borderWidth: 0.8,
+    },
+    roleBadgeOwner: {
+      backgroundColor: colors.greenSurface,
+      borderColor: colors.greenBorder,
+    },
+    roleBadgeMember: {
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.borderCyan,
+    },
+    roleBadgeText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 7,
+      fontWeight: '700',
+      letterSpacing: 0.8,
+    },
+    roleTextOwner: {
+      color: colors.green,
+    },
+    roleTextMember: {
+      color: colors.cyan,
+    },
+    memberEmail: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      color: colors.textMuted,
+      marginTop: 1,
+    },
+    memberBalance: {
+      fontFamily: Typography.family.mono,
+      fontSize: 11,
+      color: colors.cyan,
+      fontWeight: '700',
+    },
+    debtsCard: {
+      paddingVertical: 4,
+      paddingHorizontal: 14,
+    },
+    debtRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingVertical: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.subtleBorder,
+    },
+    debtRowLast: {
+      borderBottomWidth: 0,
+    },
+    debtInfo: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flex: 1,
+      marginRight: 10,
+    },
+    debtFrom: {
+      fontFamily: Typography.family.body,
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.danger,
+    },
+    debtArrow: {
+      fontFamily: Typography.family.mono,
+      fontSize: 10,
+      color: colors.textMuted,
+    },
+    debtTo: {
+      fontFamily: Typography.family.body,
+      fontSize: 12,
+      fontWeight: '600',
+      color: colors.green,
+    },
+    debtAmount: {
+      fontFamily: Typography.family.mono,
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.cyan,
+    },
+    debtRight: {
+      alignItems: 'flex-end',
+      gap: 4,
+    },
+    settleMiniBadge: {
+      backgroundColor: colors.greenSurface,
+      borderColor: colors.greenBorder,
+      borderWidth: 0.8,
+      borderRadius: 4,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+    },
+    settleMiniBadgeText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 8,
+      fontWeight: '700',
+      color: colors.green,
+      letterSpacing: 0.8,
+    },
+  });

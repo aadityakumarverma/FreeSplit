@@ -105,7 +105,7 @@ export const CoupleGroupIcon: React.FC<IconProps> = ({
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" {...props}>
       <Circle cx="9.2" cy="12" r="5" stroke={c} strokeWidth="1.75" />
       <Circle cx="14.8" cy="12" r="5" stroke={accentColor} strokeWidth="1.75" />
-      <Circle cx="12" cy="12" r="1.4" fill={Colors.green} />
+      <Circle cx="12" cy="12" r="1.4" fill={accentColor} />
     </Svg>
   );
 };
@@ -234,7 +234,7 @@ export const PartyGroupIcon: React.FC<IconProps> = ({
         strokeWidth="1.75"
         {...strokeProps}
       />
-      <Circle cx="18.5" cy="5.5" r="1.3" fill={Colors.green} />
+      <Circle cx="18.5" cy="5.5" r="1.3" fill={accentColor} />
       <Circle cx="5.5" cy="18.5" r="1.3" fill={accentColor} />
       <Circle cx="12" cy="12" r="1.5" fill={accentColor} />
     </Svg>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,8 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import { Colors } from '../../../theme/Colors';
+import { ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 import {
   CURRENCIES,
@@ -72,6 +73,9 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
   visibility,
   onChangeVisibility,
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
+
   return (
     <Modal
       visible={visible}
@@ -135,7 +139,7 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
                       <GroupIcon
                         icon={ic}
                         size={22}
-                        color={isSelected ? Colors.cyan : Colors.textSecondary}
+                        color={isSelected ? colors.cyan : colors.textSecondary}
                       />
                     </TouchableOpacity>
                   );
@@ -211,100 +215,101 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(2, 6, 11, 0.85)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  card: {
-    width: '100%',
-    maxHeight: '85%',
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 217, 255, 0.4)',
-    padding: 18,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 14,
-  },
-  title: {
-    fontFamily: Typography.family.mono,
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.cyan,
-    letterSpacing: 1.5,
-  },
-  subtitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 8,
-    color: Colors.textMuted,
-    letterSpacing: 1,
-    marginTop: 2,
-  },
-  closeBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  closeText: {
-    color: Colors.textSecondary,
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  scrollArea: {
-    marginBottom: 14,
-  },
-  subSection: {
-    marginVertical: 8,
-  },
-  label: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    color: Colors.textMuted,
-    letterSpacing: 1.2,
-    marginBottom: 6,
-    textTransform: 'uppercase',
-  },
-  chipsWrap: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginTop: 4,
-  },
-  iconGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 4,
-  },
-  iconOption: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: Colors.cardElevated,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconOptionSelected: {
-    borderColor: Colors.cyan,
-    backgroundColor: '#092536',
-    shadowColor: Colors.cyan,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-  },
-  doneBtn: {
-    width: '100%',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: colors.backdrop,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+    },
+    card: {
+      width: '100%',
+      maxHeight: '85%',
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.cyanBorder,
+      padding: 18,
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      marginBottom: 14,
+    },
+    title: {
+      fontFamily: Typography.family.mono,
+      fontSize: 13,
+      fontWeight: '700',
+      color: colors.cyan,
+      letterSpacing: 1.5,
+    },
+    subtitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 8,
+      color: colors.textMuted,
+      letterSpacing: 1,
+      marginTop: 2,
+    },
+    closeBtn: {
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      backgroundColor: colors.subtleSurface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    closeText: {
+      color: colors.textSecondary,
+      fontSize: 13,
+      fontWeight: '700',
+    },
+    scrollArea: {
+      marginBottom: 14,
+    },
+    subSection: {
+      marginVertical: 8,
+    },
+    label: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      color: colors.textMuted,
+      letterSpacing: 1.2,
+      marginBottom: 6,
+      textTransform: 'uppercase',
+    },
+    chipsWrap: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      marginTop: 4,
+    },
+    iconGrid: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
+      marginTop: 4,
+    },
+    iconOption: {
+      width: 44,
+      height: 44,
+      borderRadius: 10,
+      backgroundColor: colors.cardElevated,
+      borderColor: colors.border,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    iconOptionSelected: {
+      borderColor: colors.cyan,
+      backgroundColor: colors.selectedChipBg,
+      shadowColor: colors.cyan,
+      shadowOffset: { width: 0, height: 0 },
+      shadowOpacity: 0.3,
+      shadowRadius: 6,
+    },
+    doneBtn: {
+      width: '100%',
+    },
+  });

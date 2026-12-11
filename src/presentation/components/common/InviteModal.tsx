@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -6,7 +6,8 @@ import {
   Modal,
   TouchableOpacity,
 } from 'react-native';
-import { Colors } from '../../../theme/Colors';
+import { ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 import { Button } from './Button';
 import { InviteService } from '../../../data/services/InviteService';
@@ -24,6 +25,8 @@ export const InviteModal: React.FC<InviteModalProps> = ({
   groupName,
   groupId = 'temp_preview',
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const [copied, setCopied] = useState(false);
   const inviteCode = InviteService.generateInviteCode(groupId);
   const inviteLink = InviteService.getInviteLink(groupId);
@@ -33,7 +36,6 @@ export const InviteModal: React.FC<InviteModalProps> = ({
   };
 
   const handleCopy = () => {
-    // In React Native without clipboard library, we show visual confirmation
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -114,131 +116,132 @@ export const InviteModal: React.FC<InviteModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(2, 6, 11, 0.88)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  modalCard: {
-    backgroundColor: Colors.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 217, 255, 0.4)',
-    width: '100%',
-    padding: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  title: {
-    fontFamily: Typography.family.mono,
-    fontSize: 14,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-    color: Colors.cyan,
-  },
-  subtitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    color: Colors.textMuted,
-    letterSpacing: 1,
-    marginTop: 2,
-  },
-  closeButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  closeIcon: {
-    color: Colors.textSecondary,
-    fontSize: 14,
-    fontFamily: Typography.family.mono,
-  },
-  codeBox: {
-    backgroundColor: Colors.cardElevated,
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 16,
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  codeLabel: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    color: Colors.textMuted,
-    letterSpacing: 1.5,
-    marginBottom: 6,
-  },
-  codeValue: {
-    fontFamily: Typography.family.mono,
-    fontSize: 24,
-    fontWeight: '700',
-    letterSpacing: 3,
-    color: Colors.cyan,
-  },
-  linkBox: {
-    backgroundColor: Colors.bg,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 14,
-  },
-  linkLabel: {
-    fontFamily: Typography.family.mono,
-    fontSize: 8,
-    color: Colors.textMuted,
-    letterSpacing: 1,
-    marginBottom: 4,
-  },
-  linkValue: {
-    fontFamily: Typography.family.mono,
-    fontSize: 11,
-    color: Colors.textSecondary,
-    marginBottom: 8,
-  },
-  copyButton: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(0, 217, 255, 0.1)',
-    borderColor: 'rgba(0, 217, 255, 0.3)',
-    borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  copyText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    fontWeight: '700',
-    color: Colors.cyan,
-    letterSpacing: 1,
-  },
-  infoNote: {
-    fontFamily: Typography.family.body,
-    fontSize: 11,
-    color: Colors.textMuted,
-    lineHeight: 16,
-    marginBottom: 18,
-  },
-  actionsRow: {
-    gap: 10,
-  },
-  shareButton: {
-    width: '100%',
-  },
-  cancelButton: {
-    width: '100%',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: colors.backdrop,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+    },
+    modalCard: {
+      backgroundColor: colors.card,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.cyanBorder,
+      width: '100%',
+      padding: 20,
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 16,
+    },
+    title: {
+      fontFamily: Typography.family.mono,
+      fontSize: 14,
+      fontWeight: '700',
+      letterSpacing: 1.5,
+      color: colors.cyan,
+    },
+    subtitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      color: colors.textMuted,
+      letterSpacing: 1,
+      marginTop: 2,
+    },
+    closeButton: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      backgroundColor: colors.cyanSurface,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    closeIcon: {
+      color: colors.textSecondary,
+      fontSize: 14,
+      fontFamily: Typography.family.mono,
+    },
+    codeBox: {
+      backgroundColor: colors.cardElevated,
+      borderColor: colors.borderCyan,
+      borderWidth: 1,
+      borderRadius: 10,
+      padding: 16,
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    codeLabel: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      color: colors.textMuted,
+      letterSpacing: 1.5,
+      marginBottom: 6,
+    },
+    codeValue: {
+      fontFamily: Typography.family.mono,
+      fontSize: 24,
+      fontWeight: '700',
+      letterSpacing: 3,
+      color: colors.cyan,
+    },
+    linkBox: {
+      backgroundColor: colors.bg,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 8,
+      padding: 10,
+      marginBottom: 14,
+    },
+    linkLabel: {
+      fontFamily: Typography.family.mono,
+      fontSize: 8,
+      color: colors.textMuted,
+      letterSpacing: 1,
+      marginBottom: 4,
+    },
+    linkValue: {
+      fontFamily: Typography.family.mono,
+      fontSize: 11,
+      color: colors.textSecondary,
+      marginBottom: 8,
+    },
+    copyButton: {
+      alignSelf: 'flex-start',
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.cyanBorder,
+      borderWidth: 1,
+      borderRadius: 6,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+    },
+    copyText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      fontWeight: '700',
+      color: colors.cyan,
+      letterSpacing: 1,
+    },
+    infoNote: {
+      fontFamily: Typography.family.body,
+      fontSize: 11,
+      color: colors.textMuted,
+      lineHeight: 16,
+      marginBottom: 18,
+    },
+    actionsRow: {
+      gap: 10,
+    },
+    shareButton: {
+      width: '100%',
+    },
+    cancelButton: {
+      width: '100%',
+    },
+  });

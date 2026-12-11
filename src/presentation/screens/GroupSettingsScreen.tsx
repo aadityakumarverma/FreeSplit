@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -13,7 +13,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Colors } from '../../theme/Colors';
+import { ThemeColors } from '../../theme/Colors';
+import { useTheme } from '../../theme/ThemeContext';
 import { Typography } from '../../theme/Typography';
 import { HudCard } from '../components/common/HudCard';
 import { Button } from '../components/common/Button';
@@ -35,6 +36,8 @@ type NavigationProp = NativeStackNavigationProp<
 >;
 
 export const GroupSettingsScreen: React.FC = () => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const route = useRoute<RouteProps>();
   const navigation = useNavigation<NavigationProp>();
   const insets = useSafeAreaInsets();
@@ -48,16 +51,16 @@ export const GroupSettingsScreen: React.FC = () => {
   const [type, setType] = useState<GroupType>(group?.type || 'FRIENDS');
   const [icon, setIcon] = useState(group?.icon || 'friends');
   const [defaultSplitType, setDefaultSplitType] = useState<SplitType>(
-    group?.settings?.defaultSplitType || 'EQUAL'
+    group?.settings?.defaultSplitType || 'EQUAL',
   );
   const [simplifyDebts, setSimplifyDebts] = useState<boolean>(
-    group?.settings?.simplifyDebts !== false
+    group?.settings?.simplifyDebts !== false,
   );
   const [membersCanAddExpenses, setMembersCanAddExpenses] = useState<boolean>(
-    group?.settings?.membersCanAddExpenses !== false
+    group?.settings?.membersCanAddExpenses !== false,
   );
   const [membersCanInvite, setMembersCanInvite] = useState<boolean>(
-    group?.settings?.membersCanInvite !== false
+    group?.settings?.membersCanInvite !== false,
   );
 
   const [isSaving, setIsSaving] = useState(false);
@@ -104,7 +107,8 @@ export const GroupSettingsScreen: React.FC = () => {
       setSaveSuccess(true);
       setTimeout(() => setSaveSuccess(false), 2500);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to update settings';
+      const msg =
+        err instanceof Error ? err.message : 'Failed to update settings';
       Alert.alert('Error', msg);
     } finally {
       setIsSaving(false);
@@ -129,13 +133,12 @@ export const GroupSettingsScreen: React.FC = () => {
             }
           },
         },
-      ]
+      ],
     );
   };
 
   return (
     <View style={styles.container}>
-      {/* Top Header */}
       <View style={[styles.header, { paddingTop: Math.max(insets.top, 12) }]}>
         <TouchableOpacity
           onPress={() => navigation.goBack()}
@@ -172,14 +175,14 @@ export const GroupSettingsScreen: React.FC = () => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {/* Feedback Toast */}
           {saveSuccess && (
             <View style={styles.toast}>
-              <Text style={styles.toastText}>✓ Settings saved successfully!</Text>
+              <Text style={styles.toastText}>
+                ✓ Settings saved successfully!
+              </Text>
             </View>
           )}
 
-          {/* Group Identity Card */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>GROUP IDENTITY</Text>
             <HudCard elevated style={styles.card}>
@@ -189,7 +192,7 @@ export const GroupSettingsScreen: React.FC = () => {
                 value={name}
                 onChangeText={setName}
                 placeholder="Group Name"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
               />
 
               <View style={styles.divider} />
@@ -200,14 +203,13 @@ export const GroupSettingsScreen: React.FC = () => {
                 value={description}
                 onChangeText={setDescription}
                 placeholder="What is this group for?"
-                placeholderTextColor={Colors.textMuted}
+                placeholderTextColor={colors.textMuted}
                 multiline
                 numberOfLines={2}
               />
             </HudCard>
           </View>
 
-          {/* Group Category */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>CATEGORY & ICON</Text>
             <ScrollView
@@ -234,7 +236,7 @@ export const GroupSettingsScreen: React.FC = () => {
                       <GroupIcon
                         icon={t.icon}
                         size={18}
-                        color={isSelected ? Colors.cyan : Colors.textSecondary}
+                        color={isSelected ? colors.cyan : colors.textSecondary}
                       />
                     </View>
                     <Text
@@ -251,7 +253,6 @@ export const GroupSettingsScreen: React.FC = () => {
             </ScrollView>
           </View>
 
-          {/* Debt Optimization Engine */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>DEBT ENGINE PREFERENCES</Text>
             <HudCard elevated style={styles.card}>
@@ -288,13 +289,12 @@ export const GroupSettingsScreen: React.FC = () => {
                         </Text>
                       </TouchableOpacity>
                     );
-                  }
+                  },
                 )}
               </View>
             </HudCard>
           </View>
 
-          {/* Permissions */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>MEMBER PERMISSIONS</Text>
             <HudCard elevated style={styles.card}>
@@ -316,15 +316,15 @@ export const GroupSettingsScreen: React.FC = () => {
             </HudCard>
           </View>
 
-          {/* Danger Zone */}
           <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: Colors.danger }]}>
+            <Text style={[styles.sectionTitle, { color: colors.danger }]}>
               DANGER ZONE
             </Text>
             <HudCard elevated style={styles.dangerCard}>
               <Text style={styles.dangerTitle}>DELETE GROUP</Text>
               <Text style={styles.dangerSubtitle}>
-                Permanently deletes this group, its settings, and all associated member links.
+                Permanently deletes this group, its settings, and all associated
+                member links.
               </Text>
               <Button
                 title="DELETE GROUP"
@@ -338,7 +338,6 @@ export const GroupSettingsScreen: React.FC = () => {
         </ScrollView>
       </KeyboardAvoidingView>
 
-      {/* Sticky Bottom Bar */}
       <View
         style={[
           styles.bottomBar,
@@ -358,249 +357,247 @@ export const GroupSettingsScreen: React.FC = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: Colors.bg,
-  },
-  flex: {
-    flex: 1,
-  },
-  centerContent: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  notFoundTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.danger,
-    letterSpacing: 1,
-    marginBottom: 8,
-  },
-  notFoundSubtitle: {
-    fontFamily: Typography.family.body,
-    fontSize: 13,
-    color: Colors.textSecondary,
-    marginBottom: 20,
-    textAlign: 'center',
-  },
-  returnButton: {
-    width: 200,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 14,
-    backgroundColor: Colors.card,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  backButton: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  backArrow: {
-    fontFamily: Typography.family.mono,
-    fontSize: 22,
-    color: Colors.cyan,
-    lineHeight: 24,
-  },
-  headerInfo: {
-    flex: 1,
-  },
-  headerTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 15,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    letterSpacing: 1,
-  },
-  headerSubtitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    color: Colors.cyan,
-    letterSpacing: 1.2,
-    marginTop: 2,
-  },
-  headerBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(0, 217, 255, 0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(0, 217, 255, 0.3)',
-  },
-  headerBadgeText: {
-    fontSize: 18,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
-  },
-  toast: {
-    backgroundColor: 'rgba(0, 245, 160, 0.15)',
-    borderColor: Colors.green,
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginBottom: 16,
-  },
-  toastText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 11,
-    fontWeight: '700',
-    color: Colors.green,
-  },
-  section: {
-    marginBottom: 18,
-  },
-  sectionTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.cyan,
-    letterSpacing: 1.5,
-    marginBottom: 8,
-  },
-  card: {
-    padding: 14,
-  },
-  fieldLabel: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    fontWeight: '700',
-    color: Colors.cyan,
-    letterSpacing: 1.2,
-    marginBottom: 6,
-  },
-  input: {
-    fontFamily: Typography.family.body,
-    fontSize: 14,
-    color: Colors.textPrimary,
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderColor: Colors.border,
-    borderWidth: 1,
-    borderRadius: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    marginVertical: 14,
-  },
-  categoryRow: {
-    gap: 8,
-    paddingVertical: 2,
-  },
-  categoryChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: Colors.card,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  categoryChipSelected: {
-    backgroundColor: 'rgba(0, 217, 255, 0.15)',
-    borderColor: Colors.cyan,
-  },
-  categoryIcon: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 6,
-  },
-  categoryLabel: {
-    fontFamily: Typography.family.body,
-    fontSize: 12,
-    color: Colors.textSecondary,
-  },
-  categoryLabelSelected: {
-    color: Colors.textPrimary,
-    fontWeight: '700',
-  },
-  splitTabs: {
-    flexDirection: 'row',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    padding: 3,
-    marginTop: 6,
-  },
-  splitTab: {
-    flex: 1,
-    paddingVertical: 7,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 6,
-  },
-  splitTabSelected: {
-    backgroundColor: 'rgba(0, 217, 255, 0.15)',
-    borderColor: 'rgba(0, 217, 255, 0.3)',
-    borderWidth: 1,
-  },
-  splitTabText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.textMuted,
-  },
-  splitTabTextSelected: {
-    color: Colors.cyan,
-  },
-  dangerCard: {
-    padding: 16,
-    borderColor: 'rgba(255, 77, 106, 0.3)',
-  },
-  dangerTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.danger,
-    letterSpacing: 1.2,
-    marginBottom: 4,
-  },
-  dangerSubtitle: {
-    fontFamily: Typography.family.body,
-    fontSize: 12,
-    color: Colors.textSecondary,
-    lineHeight: 18,
-    marginBottom: 14,
-  },
-  deleteBtn: {
-    width: '100%',
-  },
-  bottomBar: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    right: 0,
-    backgroundColor: Colors.card,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    paddingTop: 12,
-    paddingHorizontal: 16,
-  },
-  saveBtn: {
-    width: '100%',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.bg,
+    },
+    flex: {
+      flex: 1,
+    },
+    centerContent: {
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 24,
+    },
+    notFoundTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 16,
+      fontWeight: '700',
+      color: colors.danger,
+      letterSpacing: 1,
+      marginBottom: 8,
+    },
+    notFoundSubtitle: {
+      fontFamily: Typography.family.body,
+      fontSize: 13,
+      color: colors.textSecondary,
+      marginBottom: 20,
+      textAlign: 'center',
+    },
+    returnButton: {
+      width: 200,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingBottom: 14,
+      backgroundColor: colors.card,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.border,
+    },
+    backButton: {
+      width: 38,
+      height: 38,
+      borderRadius: 19,
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.borderCyan,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 12,
+    },
+    backArrow: {
+      fontFamily: Typography.family.mono,
+      fontSize: 22,
+      color: colors.cyan,
+      lineHeight: 24,
+    },
+    headerInfo: {
+      flex: 1,
+    },
+    headerTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 15,
+      fontWeight: '700',
+      color: colors.textPrimary,
+      letterSpacing: 1,
+    },
+    headerSubtitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      color: colors.cyan,
+      letterSpacing: 1.2,
+      marginTop: 2,
+    },
+    headerBadge: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.cyanSurface,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderWidth: 1,
+      borderColor: colors.borderCyan,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingHorizontal: 16,
+      paddingTop: 16,
+    },
+    toast: {
+      backgroundColor: colors.greenSurface,
+      borderColor: colors.green,
+      borderWidth: 1,
+      borderRadius: 8,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      marginBottom: 16,
+    },
+    toastText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 11,
+      fontWeight: '700',
+      color: colors.green,
+    },
+    section: {
+      marginBottom: 18,
+    },
+    sectionTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.cyan,
+      letterSpacing: 1.5,
+      marginBottom: 8,
+    },
+    card: {
+      padding: 14,
+    },
+    fieldLabel: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      fontWeight: '700',
+      color: colors.cyan,
+      letterSpacing: 1.2,
+      marginBottom: 6,
+    },
+    input: {
+      fontFamily: Typography.family.body,
+      fontSize: 14,
+      color: colors.textPrimary,
+      backgroundColor: colors.subtleSurface,
+      borderColor: colors.border,
+      borderWidth: 1,
+      borderRadius: 6,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.subtleBorder,
+      marginVertical: 14,
+    },
+    categoryRow: {
+      gap: 8,
+      paddingVertical: 2,
+    },
+    categoryChip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 8,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    categoryChipSelected: {
+      backgroundColor: colors.cyanSurfaceStrong,
+      borderColor: colors.cyan,
+    },
+    categoryIcon: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 6,
+    },
+    categoryLabel: {
+      fontFamily: Typography.family.body,
+      fontSize: 12,
+      color: colors.textSecondary,
+    },
+    categoryLabelSelected: {
+      color: colors.textPrimary,
+      fontWeight: '700',
+    },
+    splitTabs: {
+      flexDirection: 'row',
+      backgroundColor: colors.subtleSurface,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 3,
+      marginTop: 6,
+    },
+    splitTab: {
+      flex: 1,
+      paddingVertical: 7,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: 6,
+    },
+    splitTabSelected: {
+      backgroundColor: colors.cyanSurfaceStrong,
+      borderColor: colors.borderCyan,
+      borderWidth: 1,
+    },
+    splitTabText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.textMuted,
+    },
+    splitTabTextSelected: {
+      color: colors.cyan,
+    },
+    dangerCard: {
+      padding: 16,
+      borderColor: colors.dangerBorder,
+    },
+    dangerTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 12,
+      fontWeight: '700',
+      color: colors.danger,
+      letterSpacing: 1.2,
+      marginBottom: 4,
+    },
+    dangerSubtitle: {
+      fontFamily: Typography.family.body,
+      fontSize: 12,
+      color: colors.textSecondary,
+      lineHeight: 18,
+      marginBottom: 14,
+    },
+    deleteBtn: {
+      width: '100%',
+    },
+    bottomBar: {
+      position: 'absolute',
+      bottom: 0,
+      left: 0,
+      right: 0,
+      backgroundColor: colors.card,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      paddingTop: 12,
+      paddingHorizontal: 16,
+    },
+    saveBtn: {
+      width: '100%',
+    },
+  });

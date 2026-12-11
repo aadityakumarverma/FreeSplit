@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import {
   View,
   Text,
@@ -7,7 +7,8 @@ import {
   ViewStyle,
   StyleProp,
 } from 'react-native';
-import { Colors } from '../../../theme/Colors';
+import { ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 import { AppLogo } from './AppLogo';
 import { AppIcon } from './AppIcon';
@@ -36,6 +37,12 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
   onProfilePress,
   style,
 }) => {
+  const { colors, displayFont, isNewspaper } = useTheme();
+  const styles = useMemo(
+    () => createStyles(colors, displayFont, isNewspaper),
+    [colors, displayFont, isNewspaper],
+  );
+
   return (
     <View style={[styles.header, style]}>
       <View style={styles.leftSection}>
@@ -59,20 +66,17 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
           activeOpacity={0.7}
           style={styles.iconButton}
         >
-          <AppIcon name="bell" size={16} color={Colors.cyan} />
+          <AppIcon name="bell" size={16} color={colors.cyan} />
         </TouchableOpacity>
 
-        <TouchableOpacity
-          onPress={onProfilePress}
-          activeOpacity={0.7}
-        >
+        <TouchableOpacity onPress={onProfilePress} activeOpacity={0.7}>
           <UserAvatar
             avatar={avatar || avatarText}
             name={userName || avatarText}
             size={34}
-            color={Colors.cyan}
-            backgroundColor="rgba(124, 60, 255, 0.15)"
-            borderColor="rgba(0, 217, 255, 0.4)"
+            color={colors.cyan}
+            backgroundColor={colors.purpleSurface}
+            borderColor={colors.borderCyan}
           />
         </TouchableOpacity>
       </View>
@@ -80,51 +84,56 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  header: {
-    height: 60,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    backgroundColor: Colors.card,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-  },
-  leftSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  logo: {
-    marginRight: 10,
-  },
-  title: {
-    fontFamily: Typography.family.display,
-    fontSize: 16,
-    fontWeight: '700',
-    letterSpacing: 0.8,
-    color: Colors.textPrimary,
-  },
-  subtitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 8,
-    letterSpacing: 1.2,
-    color: Colors.cyan,
-    marginTop: 1,
-  },
-  rightSection: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  iconButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(0, 217, 255, 0.08)',
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+const createStyles = (
+  colors: ThemeColors,
+  displayFont: string,
+  isNewspaper: boolean,
+) =>
+  StyleSheet.create({
+    header: {
+      height: 60,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
+      backgroundColor: colors.card,
+      borderBottomWidth: isNewspaper ? 1.5 : 1,
+      borderBottomColor: isNewspaper ? colors.borderCyan : colors.border,
+    },
+    leftSection: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    logo: {
+      marginRight: 10,
+    },
+    title: {
+      fontFamily: displayFont,
+      fontSize: 16,
+      fontWeight: '700',
+      letterSpacing: 0.8,
+      color: colors.textPrimary,
+    },
+    subtitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 8,
+      letterSpacing: 1.2,
+      color: colors.cyan,
+      marginTop: 1,
+    },
+    rightSection: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    iconButton: {
+      width: 34,
+      height: 34,
+      borderRadius: 17,
+      backgroundColor: colors.cyanSurface,
+      borderColor: colors.borderCyan,
+      borderWidth: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });

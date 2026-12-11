@@ -7,7 +7,8 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
-import { Colors } from '../../../theme/Colors';
+import { ThemeColors } from '../../../theme/Colors';
+import { useTheme } from '../../../theme/ThemeContext';
 import { Typography } from '../../../theme/Typography';
 import { useGroups } from '../../../data/groups/GroupContext';
 import { useExpenses } from '../../../data/expenses/ExpenseContext';
@@ -35,6 +36,8 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   onClose,
   onSelectGroup,
 }) => {
+  const { colors } = useTheme();
+  const styles = useMemo(() => createStyles(colors), [colors]);
   const { groups } = useGroups();
   const { getOverallMetrics } = useExpenses();
   const [readIds, setReadIds] = useState<Record<string, boolean>>({});
@@ -42,12 +45,12 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   const notifications = useMemo<NotificationItem[]>(() => {
     const list: NotificationItem[] = [];
 
-    // System status notification
     list.push({
       id: 'sys-1',
       type: 'SYSTEM',
       title: 'OPTIMIZATION ENGINE ACTIVE',
-      message: 'Min-Cash-Flow algorithm is active. Multi-party debts are simplified automatically.',
+      message:
+        'Min-Cash-Flow algorithm is active. Multi-party debts are simplified automatically.',
       timeAgo: 'SYSTEM',
       icon: 'bolt',
       read: !!readIds['sys-1'],
@@ -55,7 +58,6 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
 
     const metrics = getOverallMetrics(groups);
 
-    // Convert recent activities to notifications
     metrics.recentActivities.slice(0, 10).forEach((act) => {
       const isExpense = act.type === 'EXPENSE';
       const formattedDate = new Date(act.date).toLocaleDateString(undefined, {
@@ -79,7 +81,8 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
       id: 'sys-security',
       type: 'SYSTEM',
       title: 'ENCRYPTED LOCAL STORAGE',
-      message: 'All your expense ledgers and member shares are stored securely on-device.',
+      message:
+        'All your expense ledgers and member shares are stored securely on-device.',
       timeAgo: 'SYSTEM',
       icon: 'shield',
       read: !!readIds['sys-security'],
@@ -159,7 +162,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                     <AppIcon
                       name={item.icon}
                       size={18}
-                      color={item.type === 'SYSTEM' ? Colors.purple : Colors.cyan}
+                      color={item.type === 'SYSTEM' ? colors.purple : colors.cyan}
                     />
                   </View>
                   <View style={styles.itemContent}>
@@ -189,140 +192,141 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   );
 };
 
-const styles = StyleSheet.create({
-  backdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.85)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingVertical: 40,
-  },
-  modalCard: {
-    width: '100%',
-    maxHeight: '85%',
-    backgroundColor: Colors.card,
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 217, 255, 0.3)',
-    padding: 20,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: 12,
-  },
-  title: {
-    fontFamily: Typography.family.mono,
-    fontSize: 14,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-    letterSpacing: 1.2,
-  },
-  subtitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    color: Colors.cyan,
-    letterSpacing: 1.2,
-    marginTop: 2,
-  },
-  closeButton: {
-    width: 30,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  closeIcon: {
-    fontSize: 13,
-    color: Colors.textSecondary,
-    fontWeight: '700',
-  },
-  actionRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingBottom: 10,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0, 217, 255, 0.1)',
-    marginBottom: 10,
-  },
-  countText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    color: Colors.textMuted,
-    letterSpacing: 1,
-  },
-  markReadText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 9,
-    fontWeight: '700',
-    color: Colors.cyan,
-    letterSpacing: 0.8,
-  },
-  scrollView: {
-    maxHeight: 460,
-  },
-  itemCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(255, 255, 255, 0.03)',
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    padding: 12,
-    marginBottom: 8,
-  },
-  itemCardUnread: {
-    borderColor: 'rgba(0, 217, 255, 0.35)',
-    backgroundColor: 'rgba(0, 217, 255, 0.04)',
-  },
-  iconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  itemContent: {
-    flex: 1,
-  },
-  itemHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 3,
-  },
-  itemTitle: {
-    fontFamily: Typography.family.mono,
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.cyan,
-    letterSpacing: 0.8,
-  },
-  systemTitle: {
-    color: Colors.purple,
-  },
-  itemTime: {
-    fontFamily: Typography.family.mono,
-    fontSize: 8,
-    color: Colors.textMuted,
-  },
-  itemMessage: {
-    fontFamily: Typography.family.body,
-    fontSize: 11,
-    color: Colors.textSecondary,
-    lineHeight: 15,
-  },
-  unreadDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    backgroundColor: Colors.cyan,
-    marginLeft: 8,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    backdrop: {
+      flex: 1,
+      backgroundColor: colors.backdrop,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingHorizontal: 20,
+      paddingVertical: 40,
+    },
+    modalCard: {
+      width: '100%',
+      maxHeight: '85%',
+      backgroundColor: colors.card,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: colors.cyanBorder,
+      padding: 20,
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+      marginBottom: 12,
+    },
+    title: {
+      fontFamily: Typography.family.mono,
+      fontSize: 14,
+      fontWeight: '700',
+      color: colors.textPrimary,
+      letterSpacing: 1.2,
+    },
+    subtitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      color: colors.cyan,
+      letterSpacing: 1.2,
+      marginTop: 2,
+    },
+    closeButton: {
+      width: 30,
+      height: 30,
+      borderRadius: 15,
+      backgroundColor: colors.subtleSurface,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    closeIcon: {
+      fontSize: 13,
+      color: colors.textSecondary,
+      fontWeight: '700',
+    },
+    actionRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingBottom: 10,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.subtleBorder,
+      marginBottom: 10,
+    },
+    countText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      color: colors.textMuted,
+      letterSpacing: 1,
+    },
+    markReadText: {
+      fontFamily: Typography.family.mono,
+      fontSize: 9,
+      fontWeight: '700',
+      color: colors.cyan,
+      letterSpacing: 0.8,
+    },
+    scrollView: {
+      maxHeight: 460,
+    },
+    itemCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.subtleSurface,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: colors.border,
+      padding: 12,
+      marginBottom: 8,
+    },
+    itemCardUnread: {
+      borderColor: colors.cyanBorder,
+      backgroundColor: colors.cyanSurface,
+    },
+    iconBox: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: colors.subtleSurface,
+      alignItems: 'center',
+      justifyContent: 'center',
+      marginRight: 12,
+    },
+    itemContent: {
+      flex: 1,
+    },
+    itemHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 3,
+    },
+    itemTitle: {
+      fontFamily: Typography.family.mono,
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.cyan,
+      letterSpacing: 0.8,
+    },
+    systemTitle: {
+      color: colors.purple,
+    },
+    itemTime: {
+      fontFamily: Typography.family.mono,
+      fontSize: 8,
+      color: colors.textMuted,
+    },
+    itemMessage: {
+      fontFamily: Typography.family.body,
+      fontSize: 11,
+      color: colors.textSecondary,
+      lineHeight: 15,
+    },
+    unreadDot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: colors.cyan,
+      marginLeft: 8,
+    },
+  });

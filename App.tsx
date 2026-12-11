@@ -1,32 +1,62 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { NavigationContainer, DarkTheme } from '@react-navigation/native';
+import {
+  NavigationContainer,
+  DarkTheme,
+  DefaultTheme,
+} from '@react-navigation/native';
 import { AppNavigator } from './src/navigation/AppNavigator';
-import { Colors } from './src/theme/Colors';
+import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
 import { AuthProvider } from './src/data/auth/AuthContext';
 import { SyncProvider } from './src/data/sync/SyncContext';
 import { GroupProvider } from './src/data/groups/GroupContext';
 import { ExpenseProvider } from './src/data/expenses/ExpenseContext';
 import { NotificationManager } from './src/data/notifications/NotificationManager';
 
-const FreeSplitTheme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    primary: Colors.cyan,
-    background: Colors.bg,
-    card: Colors.card,
-    text: Colors.textPrimary,
-    border: Colors.border,
-    notification: Colors.purple,
-  },
+const AppContent: React.FC = () => {
+  const { colors, isDark } = useTheme();
+
+  useEffect(() => {
+    StatusBar.setBarStyle(isDark ? 'light-content' : 'dark-content', true);
+  }, [isDark]);
+
+  const navigationTheme = useMemo(() => {
+    const base = isDark ? DarkTheme : DefaultTheme;
+    return {
+      ...base,
+      colors: {
+        ...base.colors,
+        primary: colors.cyan,
+        background: colors.bg,
+        card: colors.card,
+        text: colors.textPrimary,
+        border: colors.border,
+        notification: colors.purple,
+      },
+    };
+  }, [colors, isDark]);
+
+  return (
+    <AuthProvider>
+      <SyncProvider>
+        <GroupProvider>
+          <ExpenseProvider>
+            <StatusBar
+              barStyle={isDark ? 'light-content' : 'dark-content'}
+            />
+            <NavigationContainer theme={navigationTheme}>
+              <AppNavigator />
+            </NavigationContainer>
+          </ExpenseProvider>
+        </GroupProvider>
+      </SyncProvider>
+    </AuthProvider>
+  );
 };
 
 function App() {
   useEffect(() => {
-    StatusBar.setBarStyle('light-content', true);
-
     // Initialize Push Notification Listeners
     NotificationManager.setupNotificationListeners();
 
@@ -37,18 +67,9 @@ function App() {
 
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <SyncProvider>
-          <GroupProvider>
-            <ExpenseProvider>
-              <StatusBar barStyle="light-content" />
-              <NavigationContainer theme={FreeSplitTheme}>
-                <AppNavigator />
-              </NavigationContainer>
-            </ExpenseProvider>
-          </GroupProvider>
-        </SyncProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }
