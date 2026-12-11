@@ -17,6 +17,8 @@ import { Button } from '../components/common/Button';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { InviteModal } from '../components/common/InviteModal';
 import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
+import { GroupIcon } from '../components/common/GroupIcon';
+import { UserAvatar } from '../components/common/UserAvatar';
 import { useGroups } from '../../data/groups/GroupContext';
 import { useExpenses } from '../../data/expenses/ExpenseContext';
 import { RootStackParamList } from '../../navigation/AppNavigator';
@@ -153,7 +155,7 @@ export const GroupDetailsScreen: React.FC = () => {
         <HudCard elevated style={styles.heroCard}>
           <View style={styles.heroTop}>
             <View style={styles.heroIconBox}>
-              <Text style={styles.heroIcon}>{group.icon}</Text>
+              <GroupIcon icon={group.icon} size={28} />
             </View>
             <View style={styles.heroMeta}>
               <Text style={styles.groupName}>{group.name}</Text>
@@ -383,23 +385,25 @@ export const GroupDetailsScreen: React.FC = () => {
                     index === group.members.length - 1 && styles.memberRowLast,
                   ]}
                 >
-                  <View
-                    style={[
-                      styles.memberAvatar,
-                      isOwner ? styles.avatarOwner : styles.avatarMember,
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.memberAvatarText,
-                        isOwner
-                          ? styles.avatarTextOwner
-                          : styles.avatarTextMember,
-                      ]}
-                    >
-                      {member.avatar || member.name.charAt(0).toUpperCase()}
-                    </Text>
-                  </View>
+                  <UserAvatar
+                    avatar={member.avatar}
+                    name={member.name}
+                    size={36}
+                    color={isOwner ? Colors.green : Colors.cyan}
+                    borderColor={
+                      isOwner
+                        ? 'rgba(0, 245, 160, 0.5)'
+                        : 'rgba(0, 217, 255, 0.4)'
+                    }
+                    backgroundColor={
+                      isOwner
+                        ? 'rgba(0, 245, 160, 0.12)'
+                        : 'rgba(0, 217, 255, 0.1)'
+                    }
+                    borderWidth={1.2}
+                    fontSize={13}
+                    style={styles.memberAvatarGap}
+                  />
 
                   <View style={styles.memberInfo}>
                     <View style={styles.memberNameRow}>
@@ -741,33 +745,8 @@ const styles = StyleSheet.create({
   memberRowLast: {
     borderBottomWidth: 0,
   },
-  memberAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 1.2,
-    alignItems: 'center',
-    justifyContent: 'center',
+  memberAvatarGap: {
     marginRight: 10,
-  },
-  avatarOwner: {
-    borderColor: 'rgba(0, 245, 160, 0.5)',
-    backgroundColor: 'rgba(0, 245, 160, 0.12)',
-  },
-  avatarMember: {
-    borderColor: 'rgba(0, 217, 255, 0.4)',
-    backgroundColor: 'rgba(0, 217, 255, 0.1)',
-  },
-  memberAvatarText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  avatarTextOwner: {
-    color: Colors.green,
-  },
-  avatarTextMember: {
-    color: Colors.cyan,
   },
   memberInfo: {
     flex: 1,

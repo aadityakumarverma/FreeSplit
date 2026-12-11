@@ -74,7 +74,7 @@ export class LocalGroupRepository implements IGroupRepository {
         type: dto.type,
         currency: dto.currency,
         currencySymbol,
-        icon: dto.icon || '🤝',
+        icon: dto.icon || 'friends',
         ownerId,
         members: formattedMembers,
         settings: { ...dto.settings },
@@ -172,19 +172,25 @@ export class LocalGroupRepository implements IGroupRepository {
   /**
    * Remaps guest placeholder owner/member IDs to the newly signed-in user ID.
    */
-  async remapGuestUser(userId: string, userName?: string, userEmail?: string): Promise<void> {
+  async remapGuestUser(
+    userId: string,
+    userName?: string,
+    userEmail?: string,
+    userAvatar?: string
+  ): Promise<void> {
     const groups = await this.getGroups();
     let changed = false;
     const updated = groups.map((g) => {
       const ownerNeedsUpdate = GUEST_IDS.has(g.ownerId);
       const nextMembers = g.members.map((m) => {
-        if (GUEST_IDS.has(m.id)) {
+        if (GUEST_IDS.has(m.id) || m.id === userId) {
           changed = true;
           return {
             ...m,
             id: userId,
             name: userName || m.name,
             email: userEmail || m.email,
+            avatar: userAvatar || m.avatar,
           };
         }
         return m;

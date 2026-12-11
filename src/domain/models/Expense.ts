@@ -22,16 +22,16 @@ export interface CategoryInfo {
 }
 
 export const EXPENSE_CATEGORIES: Record<ExpenseCategory, CategoryInfo> = {
-  FOOD: { type: 'FOOD', label: 'Food & Dining', icon: '🍔', color: '#FF9500' },
-  DRINKS: { type: 'DRINKS', label: 'Drinks & Cafe', icon: '☕', color: '#AF52DE' },
-  GROCERIES: { type: 'GROCERIES', label: 'Groceries', icon: '🛒', color: '#34C759' },
-  SHOPPING: { type: 'SHOPPING', label: 'Shopping', icon: '🛍', color: '#FF2D55' },
-  ENTERTAINMENT: { type: 'ENTERTAINMENT', label: 'Entertainment', icon: '🎬', color: '#5856D6' },
-  TRAVEL: { type: 'TRAVEL', label: 'Travel & Transport', icon: '✈', color: '#00D9FF' },
-  SERVICES: { type: 'SERVICES', label: 'Services', icon: '🔧', color: '#FFCC00' },
-  RENT: { type: 'RENT', label: 'Rent & Living', icon: '🏠', color: '#007AFF' },
-  UTILITIES: { type: 'UTILITIES', label: 'Bills & Utilities', icon: '⚡', color: '#FF3B30' },
-  GENERAL: { type: 'GENERAL', label: 'General Expense', icon: '📝', color: '#8E8E93' },
+  FOOD: { type: 'FOOD', label: 'Food & Dining', icon: 'food', color: '#FF9500' },
+  DRINKS: { type: 'DRINKS', label: 'Drinks & Cafe', icon: 'drinks', color: '#AF52DE' },
+  GROCERIES: { type: 'GROCERIES', label: 'Groceries', icon: 'groceries', color: '#34C759' },
+  SHOPPING: { type: 'SHOPPING', label: 'Shopping', icon: 'shopping', color: '#FF2D55' },
+  ENTERTAINMENT: { type: 'ENTERTAINMENT', label: 'Entertainment', icon: 'entertainment', color: '#5856D6' },
+  TRAVEL: { type: 'TRAVEL', label: 'Travel & Transport', icon: 'travel', color: '#00D9FF' },
+  SERVICES: { type: 'SERVICES', label: 'Services', icon: 'services', color: '#FFCC00' },
+  RENT: { type: 'RENT', label: 'Rent & Living', icon: 'rent', color: '#007AFF' },
+  UTILITIES: { type: 'UTILITIES', label: 'Bills & Utilities', icon: 'utilities', color: '#FF3B30' },
+  GENERAL: { type: 'GENERAL', label: 'General Expense', icon: 'general', color: '#8E8E93' },
 };
 
 export interface ExpenseSplit {

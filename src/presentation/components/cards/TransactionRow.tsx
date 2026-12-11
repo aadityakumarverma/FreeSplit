@@ -17,7 +17,7 @@ interface TransactionRowProps {
   amount: string;
   direction: TransactionDirection;
   date: string;
-  avatar: string;
+  avatar: string | React.ReactNode;
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
 }
@@ -44,7 +44,11 @@ export const TransactionRow: React.FC<TransactionRowProps> = ({
       style={[styles.container, style]}
     >
       <View style={styles.avatar}>
-        <Text style={styles.avatarText}>{avatar}</Text>
+        {typeof avatar === 'string' ? (
+          <Text style={styles.avatarText}>{avatar}</Text>
+        ) : (
+          avatar
+        )}
       </View>
 
       <View style={styles.details}>

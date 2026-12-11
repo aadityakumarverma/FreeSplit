@@ -21,6 +21,7 @@ import { useExpenses } from '../../data/expenses/ExpenseContext';
 import { useAuth } from '../../data/auth/AuthContext';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import { EXPENSE_CATEGORIES } from '../../domain/models/Expense';
+import { AppIcon } from '../components/common/AppIcon';
 
 type RouteProps = RouteProp<RootStackParamList, 'GroupActivity'>;
 type NavigationProp = NativeStackNavigationProp<
@@ -90,7 +91,7 @@ export const GroupActivityScreen: React.FC = () => {
         primaryText: isPayer ? 'You paid' : `${exp.paidByName} paid`,
         secondaryText: `Split: ${exp.splitType} (${exp.splits.length} members)`,
         userNetEffect,
-        icon: catInfo?.icon || '🧾',
+        icon: catInfo?.icon || 'receipt',
         item: exp,
       });
     });
@@ -113,7 +114,7 @@ export const GroupActivityScreen: React.FC = () => {
         primaryText: `${stl.fromMemberName} paid ${stl.toMemberName}`,
         secondaryText: `Method: ${stl.paymentMethod}`,
         userNetEffect,
-        icon: '🤝',
+        icon: 'transfer',
         item: stl,
       });
     });
@@ -246,7 +247,13 @@ export const GroupActivityScreen: React.FC = () => {
                   amount={`${act.currencySymbol}${act.amount.toFixed(2)}`}
                   direction={isOwed ? 'owed' : 'owe'}
                   date={`${formattedDate} • ${act.primaryText}`}
-                  avatar={act.icon}
+                  avatar={
+                    <AppIcon
+                      name={act.icon}
+                      size={18}
+                      color={act.type === 'EXPENSE' ? Colors.cyan : Colors.green}
+                    />
+                  }
                   onPress={() => handleItemPress(act.item, act.type)}
                   style={styles.rowItem}
                 />

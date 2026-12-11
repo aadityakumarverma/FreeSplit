@@ -18,6 +18,9 @@ import { Typography } from '../../theme/Typography';
 import { HudCard } from '../components/common/HudCard';
 import { Button } from '../components/common/Button';
 import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
+import { GroupIcon } from '../components/common/GroupIcon';
+import { AppIcon } from '../components/common/AppIcon';
+import { UserAvatar } from '../components/common/UserAvatar';
 import { useGroups } from '../../data/groups/GroupContext';
 import { useExpenses } from '../../data/expenses/ExpenseContext';
 import { useAuth } from '../../data/auth/AuthContext';
@@ -237,7 +240,7 @@ export const AddExpenseScreen: React.FC = () => {
         </View>
 
         <View style={styles.headerBadge}>
-          <Text style={styles.headerBadgeText}>{group.icon}</Text>
+          <GroupIcon icon={group.icon} size={20} />
         </View>
       </View>
 
@@ -259,7 +262,9 @@ export const AddExpenseScreen: React.FC = () => {
           {/* Error Banner */}
           {errorBanner && (
             <View style={styles.errorBanner}>
-              <Text style={styles.errorBannerIcon}>⚠️</Text>
+              <View style={styles.errorBannerIcon}>
+                <AppIcon name="warning" size={16} color={Colors.danger} />
+              </View>
               <Text style={styles.errorBannerText}>{errorBanner}</Text>
             </View>
           )}
@@ -319,7 +324,13 @@ export const AddExpenseScreen: React.FC = () => {
                       isSelected && styles.categoryChipSelected,
                     ]}
                   >
-                    <Text style={styles.categoryIcon}>{cat.icon}</Text>
+                    <View style={styles.categoryIcon}>
+                      <AppIcon
+                        name={cat.icon}
+                        size={16}
+                        color={isSelected ? Colors.cyan : cat.color}
+                      />
+                    </View>
                     <Text
                       style={[
                         styles.categoryLabel,
@@ -358,16 +369,23 @@ export const AddExpenseScreen: React.FC = () => {
                         isSelected && styles.payerChipSelected,
                       ]}
                     >
-                      <View
-                        style={[
-                          styles.payerAvatar,
-                          isSelected && styles.payerAvatarSelected,
-                        ]}
-                      >
-                        <Text style={styles.payerAvatarText}>
-                          {member.avatar || member.name.charAt(0).toUpperCase()}
-                        </Text>
-                      </View>
+                      <UserAvatar
+                        avatar={member.avatar}
+                        name={member.name}
+                        size={26}
+                        color={isSelected ? Colors.cyan : Colors.textSecondary}
+                        borderColor={
+                          isSelected ? Colors.cyan : 'rgba(0, 217, 255, 0.3)'
+                        }
+                        backgroundColor={
+                          isSelected
+                            ? 'rgba(0, 217, 255, 0.18)'
+                            : 'rgba(0, 217, 255, 0.08)'
+                        }
+                        borderWidth={1}
+                        fontSize={11}
+                        style={styles.payerAvatarGap}
+                      />
                       <Text
                         style={[
                           styles.payerName,
@@ -472,11 +490,17 @@ export const AddExpenseScreen: React.FC = () => {
                           <Text style={styles.checkboxCheck}>✓</Text>
                         )}
                       </View>
-                      <View style={styles.memberAvatarMini}>
-                        <Text style={styles.memberAvatarMiniText}>
-                          {member.avatar || member.name.charAt(0).toUpperCase()}
-                        </Text>
-                      </View>
+                      <UserAvatar
+                        avatar={member.avatar}
+                        name={member.name}
+                        size={24}
+                        color={Colors.cyan}
+                        borderColor="rgba(0, 217, 255, 0.3)"
+                        backgroundColor="rgba(0, 217, 255, 0.08)"
+                        borderWidth={1}
+                        fontSize={10}
+                        style={styles.memberAvatarMiniGap}
+                      />
                       <Text
                         style={[
                           styles.memberName,
@@ -722,8 +746,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   errorBannerIcon: {
-    fontSize: 16,
     marginRight: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   errorBannerText: {
     flex: 1,
@@ -816,8 +841,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.cyan,
   },
   categoryIcon: {
-    fontSize: 16,
     marginRight: 6,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   categoryLabel: {
     fontFamily: Typography.family.body,
@@ -849,26 +875,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 217, 255, 0.12)',
     borderColor: Colors.cyan,
   },
-  payerAvatar: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(0, 217, 255, 0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
+  payerAvatarGap: {
     marginBottom: 6,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-  },
-  payerAvatarSelected: {
-    backgroundColor: Colors.cyan,
-    borderColor: Colors.cyan,
-  },
-  payerAvatarText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textPrimary,
   },
   payerName: {
     fontFamily: Typography.family.body,
@@ -979,20 +987,8 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: '#000',
   },
-  memberAvatarMini: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    backgroundColor: 'rgba(0, 217, 255, 0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
+  memberAvatarMiniGap: {
     marginRight: 8,
-  },
-  memberAvatarMiniText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 10,
-    fontWeight: '700',
-    color: Colors.cyan,
   },
   memberName: {
     fontFamily: Typography.family.body,

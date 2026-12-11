@@ -13,6 +13,7 @@ import { Typography } from '../../../theme/Typography';
 import { Contact, GroupMember } from '../../../domain/models/Group';
 import { MockContactRepository } from '../../../data/repositories/MockContactRepository';
 import { Button } from './Button';
+import { UserAvatar } from './UserAvatar';
 
 interface MemberPickerModalProps {
   visible: boolean;
@@ -193,19 +194,17 @@ export const MemberPickerModal: React.FC<MemberPickerModalProps> = ({
                   onPress={() => !isOwner && onToggleMember(item)}
                   activeOpacity={isOwner ? 1 : 0.7}
                 >
-                  <View
-                    style={[
-                      styles.avatar,
-                      {
-                        borderColor: `${color}60`,
-                        backgroundColor: `${color}18`,
-                      },
-                    ]}
-                  >
-                    <Text style={[styles.avatarText, { color }]}>
-                      {item.avatar || item.name.charAt(0).toUpperCase()}
-                    </Text>
-                  </View>
+                  <UserAvatar
+                    avatar={item.avatar}
+                    name={item.name}
+                    size={34}
+                    color={color}
+                    borderColor={`${color}60`}
+                    backgroundColor={`${color}18`}
+                    borderWidth={1.2}
+                    fontSize={13}
+                    style={styles.avatarGap}
+                  />
 
                   <View style={styles.infoCol}>
                     <View style={styles.nameRow}>
@@ -381,19 +380,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(0, 217, 255, 0.3)',
     backgroundColor: 'rgba(0, 217, 255, 0.06)',
   },
-  avatar: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 1.2,
-    alignItems: 'center',
-    justifyContent: 'center',
+  avatarGap: {
     marginRight: 12,
-  },
-  avatarText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 13,
-    fontWeight: '700',
   },
   infoCol: {
     flex: 1,

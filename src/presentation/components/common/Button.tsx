@@ -49,7 +49,8 @@ export const Button: React.FC<ButtonProps> = ({
           styles.baseText,
           sizeTextStyles[size],
           variantTextStyles[variant],
-          disabled && styles.disabledText,
+          disabled && variant === 'gradient' && styles.disabledGradientText,
+          disabled && variant !== 'gradient' && styles.disabledText,
           textStyle,
         ]}
       >
@@ -67,13 +68,13 @@ export const Button: React.FC<ButtonProps> = ({
         style={[styles.wrapper, style]}
       >
         <LinearGradient
-          colors={disabled ? ['#1a2a38', '#1a2a38'] : (Gradients.primary as unknown as string[])}
+          colors={disabled ? ['#0D1B28', '#0D1B28'] : (Gradients.primary as unknown as string[])}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[
             styles.baseButton,
             sizeButtonStyles[size],
-            disabled && styles.disabledButton,
+            disabled && styles.disabledGradientButton,
           ]}
         >
           {loading ? (
@@ -139,8 +140,15 @@ const styles = StyleSheet.create({
   disabledButton: {
     opacity: 0.5,
   },
+  disabledGradientButton: {
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
   disabledText: {
     opacity: 0.6,
+  },
+  disabledGradientText: {
+    color: Colors.textSecondary,
   },
 });
 

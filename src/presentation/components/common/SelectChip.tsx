@@ -12,7 +12,7 @@ import { Typography } from '../../../theme/Typography';
 
 interface SelectChipProps {
   label: string;
-  icon?: string;
+  icon?: string | React.ReactNode;
   selected: boolean;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
@@ -39,7 +39,7 @@ export const SelectChip: React.FC<SelectChipProps> = ({
     >
       {icon && (
         <View style={[styles.iconContainer, selected && styles.selectedIconContainer]}>
-          <Text style={styles.icon}>{icon}</Text>
+          {typeof icon === 'string' ? <Text style={styles.icon}>{icon}</Text> : icon}
         </View>
       )}
       <View style={styles.textContainer}>
@@ -85,13 +85,12 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   selectedChip: {
-    backgroundColor: 'rgba(0, 217, 255, 0.12)',
+    backgroundColor: '#092232',
     borderColor: Colors.cyan,
     shadowColor: Colors.cyan,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.3,
     shadowRadius: 6,
-    elevation: 3,
   },
   iconContainer: {
     marginRight: 8,

@@ -14,9 +14,11 @@ import { Colors } from '../../theme/Colors';
 import { Typography } from '../../theme/Typography';
 import { TopAppBar } from '../components/common/TopAppBar';
 import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
+import { AppIcon } from '../components/common/AppIcon';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { BalanceCard } from '../components/cards/BalanceCard';
 import { GroupCard } from '../components/cards/GroupCard';
+import { GroupIcon } from '../components/common/GroupIcon';
 import { TransactionRow } from '../components/cards/TransactionRow';
 import { Button } from '../components/common/Button';
 import { HudCard } from '../components/common/HudCard';
@@ -94,6 +96,8 @@ export const HomeScreen: React.FC = () => {
               ? user.email.toUpperCase()
               : 'GUEST // LOCAL MODE'
           }
+          avatar={isAuthenticated ? user?.avatar : undefined}
+          userName={isAuthenticated ? user?.name : 'Guest'}
           avatarText={
             isAuthenticated && user?.name
               ? user.name.charAt(0).toUpperCase()
@@ -207,7 +211,8 @@ export const HomeScreen: React.FC = () => {
                 return (
                   <GroupCard
                     key={group.id}
-                    name={`${group.icon}  ${group.name}`}
+                    name={group.name}
+                    icon={<GroupIcon icon={group.icon} size={20} />}
                     members={group.members.length}
                     total={`${group.currencySymbol || '₹'}${groupTotal.toFixed(2)}`}
                     active
@@ -281,7 +286,13 @@ export const HomeScreen: React.FC = () => {
                     amount={`${act.currencySymbol}${Math.abs(act.amount).toFixed(2)}`}
                     direction={isOwed ? 'owed' : 'owe'}
                     date={`${formattedDate} • ${act.primaryParticipant}`}
-                    avatar={act.type === 'EXPENSE' ? '🧾' : '🤝'}
+                    avatar={
+                      <AppIcon
+                        name={act.type === 'EXPENSE' ? 'receipt' : 'transfer'}
+                        size={18}
+                        color={act.type === 'EXPENSE' ? Colors.cyan : Colors.green}
+                      />
+                    }
                     onPress={() =>
                       navigation.navigate('GroupDetails', { groupId: act.groupId })
                     }

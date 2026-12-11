@@ -19,12 +19,13 @@ import { Button } from '../components/common/Button';
 import { SelectChip } from '../components/common/SelectChip';
 import { MemberPickerModal } from '../components/common/MemberPickerModal';
 import { InviteModal } from '../components/common/InviteModal';
-import { CurrencyPickerModal } from '../components/common/CurrencyPickerModal';
 import { GroupSettingsModal } from '../components/common/GroupSettingsModal';
 import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
+import { GroupIcon } from '../components/common/GroupIcon';
+import { AppIcon } from '../components/common/AppIcon';
+import { UserAvatar } from '../components/common/UserAvatar';
 import {
   GROUP_TYPES,
-  PRESET_ICONS,
   CURRENCIES,
 } from '../../domain/models/Group';
 import { useCreateGroup } from '../hooks/useCreateGroup';
@@ -76,7 +77,6 @@ export const CreateGroupScreen: React.FC = () => {
   // Modals
   const [memberModalVisible, setMemberModalVisible] = useState(false);
   const [inviteModalVisible, setInviteModalVisible] = useState(false);
-  const [currencyModalVisible, setCurrencyModalVisible] = useState(false);
   const [settingsModalVisible, setSettingsModalVisible] = useState(false);
 
   const selectedCurrencyInfo = CURRENCIES[currency];
@@ -126,7 +126,9 @@ export const CreateGroupScreen: React.FC = () => {
           {/* Error Banner */}
           {submitError && (
             <View style={styles.errorBanner}>
-              <Text style={styles.errorBannerIcon}>⚠️</Text>
+              <View style={styles.errorBannerIcon}>
+                <AppIcon name="warning" size={16} color={Colors.danger} />
+              </View>
               <Text style={styles.errorBannerText}>{submitError}</Text>
             </View>
           )}
@@ -184,70 +186,24 @@ export const CreateGroupScreen: React.FC = () => {
             </View>
 
             {/* C. Group Type */}
-            <View style={styles.fieldGroup}>
+            <View style={styles.fieldGroupLast}>
               <Text style={styles.fieldLabel}>GROUP TYPE</Text>
               <View style={styles.chipsWrap}>
                 {GROUP_TYPES.map(gt => (
                   <SelectChip
                     key={gt.type}
                     label={gt.label}
-                    icon={gt.icon}
+                    icon={
+                      <GroupIcon
+                        icon={gt.icon}
+                        size={16}
+                        color={type === gt.type ? Colors.cyan : Colors.textSecondary}
+                      />
+                    }
                     selected={type === gt.type}
                     onPress={() => setType(gt.type)}
                   />
                 ))}
-              </View>
-            </View>
-
-            {/* D. Currency Selector */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>CURRENCY</Text>
-              <TouchableOpacity
-                style={styles.currencyCard}
-                onPress={() => setCurrencyModalVisible(true)}
-                activeOpacity={0.75}
-              >
-                <View style={styles.currencyLeft}>
-                  <View style={styles.currencySymbolBox}>
-                    <Text style={styles.currencySymbol}>
-                      {selectedCurrencyInfo.symbol}
-                    </Text>
-                  </View>
-                  <View>
-                    <Text style={styles.currencyCode}>
-                      {selectedCurrencyInfo.code}
-                    </Text>
-                    <Text style={styles.currencyName}>
-                      {selectedCurrencyInfo.name}
-                    </Text>
-                  </View>
-                </View>
-                <View style={styles.currencyChangeBtn}>
-                  <Text style={styles.currencyChangeText}>CHANGE ▾</Text>
-                </View>
-              </TouchableOpacity>
-            </View>
-
-            {/* E. Group Icon */}
-            <View style={styles.fieldGroup}>
-              <Text style={styles.fieldLabel}>GROUP ICON</Text>
-              <View style={styles.iconGrid}>
-                {PRESET_ICONS.map(ic => {
-                  const isSelected = icon === ic;
-                  return (
-                    <TouchableOpacity
-                      key={ic}
-                      style={[
-                        styles.iconOption,
-                        isSelected && styles.iconOptionSelected,
-                      ]}
-                      onPress={() => setIcon(ic)}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={styles.iconText}>{ic}</Text>
-                    </TouchableOpacity>
-                  );
-                })}
               </View>
             </View>
           </HudCard>
@@ -270,23 +226,25 @@ export const CreateGroupScreen: React.FC = () => {
                 const isOwner = member.role === 'OWNER';
                 return (
                   <View key={member.id} style={styles.memberRow}>
-                    <View
-                      style={[
-                        styles.memberAvatar,
-                        isOwner ? styles.avatarOwner : styles.avatarMember,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.memberAvatarText,
-                          isOwner
-                            ? styles.avatarTextOwner
-                            : styles.avatarTextMember,
-                        ]}
-                      >
-                        {member.avatar || member.name.charAt(0).toUpperCase()}
-                      </Text>
-                    </View>
+                    <UserAvatar
+                      avatar={member.avatar}
+                      name={member.name}
+                      size={32}
+                      color={isOwner ? Colors.green : Colors.cyan}
+                      borderColor={
+                        isOwner
+                          ? 'rgba(0, 245, 160, 0.5)'
+                          : 'rgba(0, 217, 255, 0.4)'
+                      }
+                      backgroundColor={
+                        isOwner
+                          ? 'rgba(0, 245, 160, 0.12)'
+                          : 'rgba(0, 217, 255, 0.1)'
+                      }
+                      borderWidth={1.2}
+                      fontSize={12}
+                      style={styles.memberAvatarGap}
+                    />
 
                     <View style={styles.memberInfo}>
                       <View style={styles.memberNameRow}>
@@ -344,11 +302,13 @@ export const CreateGroupScreen: React.FC = () => {
             style={styles.settingsTriggerButton}
           >
             <View style={styles.settingsTriggerLeft}>
-              <Text style={styles.settingsTriggerIcon}>⚙</Text>
+              <View style={styles.settingsIconBadge}>
+                <GroupIcon icon={icon} size={18} />
+              </View>
               <View style={styles.settingsTriggerTextCol}>
                 <Text style={styles.settingsTriggerTitle}>GROUP SETTINGS</Text>
                 <Text style={styles.settingsTriggerSummary} numberOfLines={1}>
-                  {`${defaultSplitType} • ${simplifyDebts ? 'Simplify Debts' : 'Direct Debts'} • ${visibility === 'PRIVATE' ? 'Private' : 'Invite Only'}`}
+                  {`${currency} (${selectedCurrencyInfo.symbol}) • ${defaultSplitType} • ${simplifyDebts ? 'Simplify' : 'Direct'} • ${visibility === 'PRIVATE' ? 'Private' : 'Invite Only'}`}
                 </Text>
               </View>
             </View>
@@ -393,18 +353,14 @@ export const CreateGroupScreen: React.FC = () => {
         groupName={name || 'New Group'}
       />
 
-      {/* Currency Picker Modal */}
-      <CurrencyPickerModal
-        visible={currencyModalVisible}
-        onClose={() => setCurrencyModalVisible(false)}
-        selectedCurrency={currency}
-        onSelectCurrency={setCurrency}
-      />
-
       {/* Group Settings Modal */}
       <GroupSettingsModal
         visible={settingsModalVisible}
         onClose={() => setSettingsModalVisible(false)}
+        currency={currency}
+        onChangeCurrency={setCurrency}
+        icon={icon}
+        onChangeIcon={setIcon}
         defaultSplitType={defaultSplitType}
         onChangeDefaultSplitType={setDefaultSplitType}
         simplifyDebts={simplifyDebts}
@@ -488,8 +444,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   errorBannerIcon: {
-    fontSize: 16,
     marginRight: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   errorBannerText: {
     flex: 1,
@@ -504,6 +461,9 @@ const styles = StyleSheet.create({
   },
   fieldGroup: {
     marginBottom: 18,
+  },
+  fieldGroupLast: {
+    marginBottom: 4,
   },
   labelRow: {
     flexDirection: 'row',
@@ -569,49 +529,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     marginTop: 4,
   },
-  currencyCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: Colors.cardElevated,
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-    borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-  },
-  currencyLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  currencySymbolBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 8,
-    backgroundColor: 'rgba(0, 217, 255, 0.1)',
-    borderColor: 'rgba(0, 217, 255, 0.3)',
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 12,
-  },
-  currencySymbol: {
-    fontFamily: Typography.family.mono,
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.cyan,
-  },
-  currencyCode: {
-    fontFamily: Typography.family.mono,
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textPrimary,
-  },
-  currencyName: {
-    fontFamily: Typography.family.body,
-    fontSize: 10,
-    color: Colors.textSecondary,
-    marginTop: 1,
-  },
   currencyChangeBtn: {
     backgroundColor: 'rgba(0, 217, 255, 0.08)',
     borderColor: 'rgba(0, 217, 255, 0.2)',
@@ -626,33 +543,6 @@ const styles = StyleSheet.create({
     color: Colors.cyan,
     fontWeight: '700',
     letterSpacing: 1,
-  },
-  iconGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-  },
-  iconOption: {
-    width: 44,
-    height: 44,
-    borderRadius: 10,
-    backgroundColor: Colors.cardElevated,
-    borderColor: Colors.border,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconOptionSelected: {
-    borderColor: Colors.cyan,
-    backgroundColor: 'rgba(0, 217, 255, 0.15)',
-    shadowColor: Colors.cyan,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  iconText: {
-    fontSize: 20,
   },
   sectionHeader: {
     flexDirection: 'row',
@@ -684,33 +574,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(0, 217, 255, 0.06)',
   },
-  memberAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 1.2,
-    alignItems: 'center',
-    justifyContent: 'center',
+  memberAvatarGap: {
     marginRight: 10,
-  },
-  avatarOwner: {
-    borderColor: 'rgba(0, 245, 160, 0.5)',
-    backgroundColor: 'rgba(0, 245, 160, 0.12)',
-  },
-  avatarMember: {
-    borderColor: 'rgba(0, 217, 255, 0.4)',
-    backgroundColor: 'rgba(0, 217, 255, 0.1)',
-  },
-  memberAvatarText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  avatarTextOwner: {
-    color: Colors.green,
-  },
-  avatarTextMember: {
-    color: Colors.cyan,
   },
   memberInfo: {
     flex: 1,
@@ -787,9 +652,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 10,
   },
-  settingsTriggerIcon: {
-    fontSize: 18,
-    color: Colors.cyan,
+  settingsIconBadge: {
+    width: 34,
+    height: 34,
+    borderRadius: 9,
+    backgroundColor: 'rgba(0, 217, 255, 0.08)',
+    borderColor: 'rgba(0, 217, 255, 0.25)',
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginRight: 12,
   },
   settingsTriggerTextCol: {

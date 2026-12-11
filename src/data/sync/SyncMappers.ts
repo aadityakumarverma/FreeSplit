@@ -11,7 +11,7 @@ export function mapGroupFromApi(doc: any): Group {
     type: doc.type || 'OTHER',
     currency: doc.currency || 'INR',
     currencySymbol: doc.currencySymbol || '₹',
-    icon: doc.icon || '💰',
+    icon: doc.icon || 'vault',
     ownerId: doc.ownerId?.toString() || doc.ownerId,
     members: (doc.members || []).map((m: any) => ({
       id: (m.userId || m.id || m._id)?.toString(),

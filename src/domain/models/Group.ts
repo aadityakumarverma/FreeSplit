@@ -99,13 +99,23 @@ export interface GroupTypeOption {
 }
 
 export const GROUP_TYPES: GroupTypeOption[] = [
-  { type: 'FRIENDS', label: 'Friends', icon: '🤝' },
-  { type: 'TRIP', label: 'Trip', icon: '✈' },
-  { type: 'HOME', label: 'Home', icon: '🏠' },
-  { type: 'COUPLE', label: 'Couple', icon: '💑' },
-  { type: 'FAMILY', label: 'Family', icon: '👨‍👩‍👧' },
-  { type: 'OFFICE', label: 'Office', icon: '💼' },
-  { type: 'OTHER', label: 'Other', icon: '⬡' },
+  { type: 'FRIENDS', label: 'Friends', icon: 'friends' },
+  { type: 'TRIP', label: 'Trip', icon: 'travel' },
+  { type: 'HOME', label: 'Home', icon: 'home' },
+  { type: 'COUPLE', label: 'Couple', icon: 'couple' },
+  { type: 'FAMILY', label: 'Family', icon: 'family' },
+  { type: 'OFFICE', label: 'Office', icon: 'office' },
+  { type: 'OTHER', label: 'Other', icon: 'other' },
 ];
 
-export const PRESET_ICONS = ['✈', '🏠', '🍕', '🎉', '👨‍👩‍👧', '💼', '💰', '🚗', '⚽'];
+export const PRESET_ICONS = [
+  'travel',
+  'home',
+  'dining',
+  'party',
+  'family',
+  'office',
+  'vault',
+  'roadtrip',
+  'sports',
+];

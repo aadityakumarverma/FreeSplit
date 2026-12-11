@@ -138,10 +138,11 @@ export class SyncEngine {
   static async migrateGuestDataAndSync(
     userId: string,
     userName?: string,
-    userEmail?: string
+    userEmail?: string,
+    userAvatar?: string
   ): Promise<void> {
     await Promise.all([
-      groupRepositoryInstance.remapGuestUser(userId, userName, userEmail),
+      groupRepositoryInstance.remapGuestUser(userId, userName, userEmail, userAvatar),
       expenseRepositoryInstance.remapGuestUser(userId, userName),
     ]);
 

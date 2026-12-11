@@ -80,7 +80,7 @@ export const useCreateGroup = (): UseCreateGroupReturn => {
   const [description, setDescription] = useState('');
   const [type, setType] = useState<GroupType>('FRIENDS');
   const [currency, setCurrency] = useState<CurrencyCode>('INR');
-  const [icon, setIcon] = useState('🤝');
+  const [icon, setIcon] = useState('friends');
   const [members, setMembers] = useState<GroupMember[]>([ownerMember]);
 
   // Settings
@@ -182,7 +182,7 @@ export const useCreateGroup = (): UseCreateGroupReturn => {
     setDescription('');
     setType('FRIENDS');
     setCurrency('INR');
-    setIcon('🤝');
+    setIcon('friends');
     setMembers([ownerMember]);
     setDefaultSplitType('EQUAL');
     setSimplifyDebts(true);

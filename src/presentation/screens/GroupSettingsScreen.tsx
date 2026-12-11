@@ -19,6 +19,7 @@ import { HudCard } from '../components/common/HudCard';
 import { Button } from '../components/common/Button';
 import { ToggleRow } from '../components/common/ToggleRow';
 import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
+import { GroupIcon } from '../components/common/GroupIcon';
 import { useGroups } from '../../data/groups/GroupContext';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import {
@@ -45,7 +46,7 @@ export const GroupSettingsScreen: React.FC = () => {
   const [name, setName] = useState(group?.name || '');
   const [description, setDescription] = useState(group?.description || '');
   const [type, setType] = useState<GroupType>(group?.type || 'FRIENDS');
-  const [icon, setIcon] = useState(group?.icon || '🤝');
+  const [icon, setIcon] = useState(group?.icon || 'friends');
   const [defaultSplitType, setDefaultSplitType] = useState<SplitType>(
     group?.settings?.defaultSplitType || 'EQUAL'
   );
@@ -152,7 +153,7 @@ export const GroupSettingsScreen: React.FC = () => {
         </View>
 
         <View style={styles.headerBadge}>
-          <Text style={styles.headerBadgeText}>{icon}</Text>
+          <GroupIcon icon={icon} size={20} />
         </View>
       </View>
 
@@ -229,7 +230,13 @@ export const GroupSettingsScreen: React.FC = () => {
                     ]}
                     activeOpacity={0.75}
                   >
-                    <Text style={styles.categoryIcon}>{t.icon}</Text>
+                    <View style={styles.categoryIcon}>
+                      <GroupIcon
+                        icon={t.icon}
+                        size={18}
+                        color={isSelected ? Colors.cyan : Colors.textSecondary}
+                      />
+                    </View>
                     <Text
                       style={[
                         styles.categoryLabel,
@@ -517,7 +524,8 @@ const styles = StyleSheet.create({
     borderColor: Colors.cyan,
   },
   categoryIcon: {
-    fontSize: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
     marginRight: 6,
   },
   categoryLabel: {

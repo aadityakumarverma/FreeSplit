@@ -10,9 +10,11 @@ import {
 import { Colors } from '../../../theme/Colors';
 import { Typography } from '../../../theme/Typography';
 import { HudCard } from '../common/HudCard';
+import { UserAvatar } from '../common/UserAvatar';
 
 interface GroupCardProps {
   name: string;
+  icon?: React.ReactNode;
   members: number;
   total: string;
   active?: boolean;
@@ -31,6 +33,7 @@ const AVATAR_COLORS = [
 
 export const GroupCard: React.FC<GroupCardProps> = ({
   name,
+  icon,
   members,
   total,
   active = false,
@@ -53,13 +56,16 @@ export const GroupCard: React.FC<GroupCardProps> = ({
         style={[styles.card, active && styles.activeCard]}
       >
         <View style={styles.header}>
-          <View style={styles.titleContainer}>
-            <Text style={styles.name} numberOfLines={1}>
-              {name}
-            </Text>
-            <Text style={styles.members}>
-              {members < 10 ? `0${members}` : members} MEMBERS
-            </Text>
+          <View style={styles.titleRow}>
+            {icon && <View style={styles.iconBox}>{icon}</View>}
+            <View style={styles.titleContainer}>
+              <Text style={styles.name} numberOfLines={1}>
+                {name}
+              </Text>
+              <Text style={styles.members}>
+                {members < 10 ? `0${members}` : members} MEMBERS
+              </Text>
+            </View>
           </View>
 
           <View style={styles.totalContainer}>
@@ -69,23 +75,23 @@ export const GroupCard: React.FC<GroupCardProps> = ({
         </View>
 
         <View style={styles.avatarStack}>
-          {displayAvatars.map((initial, i) => {
+          {displayAvatars.map((avatarVal, i) => {
             const color = AVATAR_COLORS[i % AVATAR_COLORS.length];
             return (
-              <View
+              <UserAvatar
                 key={i}
+                avatar={avatarVal}
+                size={26}
+                color={color}
+                borderColor={`${color}40`}
+                backgroundColor={`${color}15`}
+                borderWidth={1.5}
+                fontSize={10}
                 style={[
-                  styles.avatar,
                   i > 0 && styles.overlapAvatar,
-                  {
-                    borderColor: `${color}40`,
-                    backgroundColor: `${color}15`,
-                    zIndex: 10 - i,
-                  },
+                  { zIndex: 10 - i },
                 ]}
-              >
-                <Text style={[styles.avatarText, { color }]}>{initial}</Text>
-              </View>
+              />
             );
           })}
         </View>
@@ -111,9 +117,25 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     marginBottom: 14,
   },
+  titleRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 10,
+  },
+  iconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: 'rgba(0, 217, 255, 0.08)',
+    borderColor: 'rgba(0, 217, 255, 0.25)',
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
+  },
   titleContainer: {
     flex: 1,
-    marginRight: 10,
   },
   name: {
     fontFamily: Typography.family.mono,
@@ -149,20 +171,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  avatar: {
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   overlapAvatar: {
     marginLeft: -8,
-  },
-  avatarText: {
-    fontFamily: Typography.family.display,
-    fontSize: 10,
-    fontWeight: '700',
   },
 });

@@ -10,10 +10,14 @@ import {
 import { Colors } from '../../../theme/Colors';
 import { Typography } from '../../../theme/Typography';
 import { FreeSplitLogo } from './FreeSplitLogo';
+import { AppIcon } from './AppIcon';
+import { UserAvatar } from './UserAvatar';
 
 interface TopAppBarProps {
   title?: string;
   subtitle?: string;
+  avatar?: string;
+  userName?: string;
   avatarText?: string;
   showLogo?: boolean;
   onNotificationPress?: () => void;
@@ -24,6 +28,8 @@ interface TopAppBarProps {
 export const TopAppBar: React.FC<TopAppBarProps> = ({
   title = 'FREESPLIT',
   subtitle = 'FINANCIAL // SYSTEM',
+  avatar,
+  userName,
   avatarText = 'G',
   showLogo = true,
   onNotificationPress,
@@ -46,15 +52,21 @@ export const TopAppBar: React.FC<TopAppBarProps> = ({
           activeOpacity={0.7}
           style={styles.iconButton}
         >
-          <Text style={styles.bellIcon}>🔔</Text>
+          <AppIcon name="bell" size={16} color={Colors.cyan} />
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={onProfilePress}
           activeOpacity={0.7}
-          style={styles.avatarButton}
         >
-          <Text style={styles.avatarText}>{avatarText}</Text>
+          <UserAvatar
+            avatar={avatar || avatarText}
+            name={userName || avatarText}
+            size={34}
+            color={Colors.cyan}
+            backgroundColor="rgba(124, 60, 255, 0.15)"
+            borderColor="rgba(0, 217, 255, 0.4)"
+          />
         </TouchableOpacity>
       </View>
     </View>
@@ -107,24 +119,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  bellIcon: {
-    fontSize: 14,
-  },
-  avatarButton: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: 'rgba(124, 60, 255, 0.15)',
-    borderColor: 'rgba(0, 217, 255, 0.4)',
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    fontFamily: Typography.family.display,
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.cyan,
   },
 });

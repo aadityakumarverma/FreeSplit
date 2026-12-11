@@ -18,6 +18,8 @@ import { Typography } from '../../theme/Typography';
 import { HudCard } from '../components/common/HudCard';
 import { Button } from '../components/common/Button';
 import { AuthSyncBanner } from '../components/common/AuthSyncBanner';
+import { AppIcon } from '../components/common/AppIcon';
+import { UserAvatar } from '../components/common/UserAvatar';
 import { useGroups } from '../../data/groups/GroupContext';
 import { useExpenses } from '../../data/expenses/ExpenseContext';
 import { RootStackParamList } from '../../navigation/AppNavigator';
@@ -36,10 +38,10 @@ interface PaymentOption {
 }
 
 const PAYMENT_METHODS: PaymentOption[] = [
-  { type: 'UPI', label: 'UPI / QR', icon: '📱' },
-  { type: 'CASH', label: 'Cash', icon: '💵' },
-  { type: 'BANK_TRANSFER', label: 'Bank Transfer', icon: '🏦' },
-  { type: 'OTHER', label: 'Other', icon: '💳' },
+  { type: 'UPI', label: 'UPI / QR', icon: 'upi' },
+  { type: 'CASH', label: 'Cash', icon: 'cash' },
+  { type: 'BANK_TRANSFER', label: 'Bank Transfer', icon: 'bank' },
+  { type: 'OTHER', label: 'Other', icon: 'card' },
 ];
 
 export const SettleUpScreen: React.FC = () => {
@@ -223,7 +225,7 @@ export const SettleUpScreen: React.FC = () => {
         </View>
 
         <View style={styles.headerBadge}>
-          <Text style={styles.headerBadgeText}>🤝</Text>
+          <AppIcon name="transfer" size={20} color={Colors.cyan} />
         </View>
       </View>
 
@@ -245,7 +247,9 @@ export const SettleUpScreen: React.FC = () => {
           {/* Error Banner */}
           {errorBanner && (
             <View style={styles.errorBanner}>
-              <Text style={styles.errorBannerIcon}>⚠️</Text>
+              <View style={styles.errorBannerIcon}>
+                <AppIcon name="warning" size={16} color={Colors.danger} />
+              </View>
               <Text style={styles.errorBannerText}>{errorBanner}</Text>
             </View>
           )}
@@ -366,16 +370,23 @@ export const SettleUpScreen: React.FC = () => {
                         isSelected && styles.memberChipSelected,
                       ]}
                     >
-                      <View
-                        style={[
-                          styles.avatarBox,
-                          isSelected && styles.avatarBoxSelected,
-                        ]}
-                      >
-                        <Text style={styles.avatarText}>
-                          {m.avatar || m.name.charAt(0).toUpperCase()}
-                        </Text>
-                      </View>
+                      <UserAvatar
+                        avatar={m.avatar}
+                        name={m.name}
+                        size={26}
+                        color={isSelected ? Colors.cyan : Colors.textSecondary}
+                        borderColor={
+                          isSelected ? Colors.cyan : 'rgba(0, 217, 255, 0.3)'
+                        }
+                        backgroundColor={
+                          isSelected
+                            ? 'rgba(0, 217, 255, 0.18)'
+                            : 'rgba(0, 217, 255, 0.08)'
+                        }
+                        borderWidth={1}
+                        fontSize={11}
+                        style={styles.avatarBoxGap}
+                      />
                       <Text
                         style={[
                           styles.memberNameText,
@@ -420,16 +431,23 @@ export const SettleUpScreen: React.FC = () => {
                           isSelected && styles.memberChipSelected,
                         ]}
                       >
-                        <View
-                          style={[
-                            styles.avatarBox,
-                            isSelected && styles.avatarBoxSelected,
-                          ]}
-                        >
-                          <Text style={styles.avatarText}>
-                            {m.avatar || m.name.charAt(0).toUpperCase()}
-                          </Text>
-                        </View>
+                        <UserAvatar
+                          avatar={m.avatar}
+                          name={m.name}
+                          size={26}
+                          color={isSelected ? Colors.cyan : Colors.textSecondary}
+                          borderColor={
+                            isSelected ? Colors.cyan : 'rgba(0, 217, 255, 0.3)'
+                          }
+                          backgroundColor={
+                            isSelected
+                              ? 'rgba(0, 217, 255, 0.18)'
+                              : 'rgba(0, 217, 255, 0.08)'
+                          }
+                          borderWidth={1}
+                          fontSize={11}
+                          style={styles.avatarBoxGap}
+                        />
                         <Text
                           style={[
                             styles.memberNameText,
@@ -467,7 +485,13 @@ export const SettleUpScreen: React.FC = () => {
                       isSelected && styles.methodChipSelected,
                     ]}
                   >
-                    <Text style={styles.methodIcon}>{method.icon}</Text>
+                    <View style={styles.methodIcon}>
+                      <AppIcon
+                        name={method.icon}
+                        size={18}
+                        color={isSelected ? Colors.cyan : Colors.textSecondary}
+                      />
+                    </View>
                     <Text
                       style={[
                         styles.methodLabel,
@@ -635,8 +659,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   errorBannerIcon: {
-    fontSize: 16,
     marginRight: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   errorBannerText: {
     flex: 1,
@@ -794,26 +819,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 245, 160, 0.12)',
     borderColor: Colors.green,
   },
-  avatarBox: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: 'rgba(0, 217, 255, 0.1)',
-    alignItems: 'center',
-    justifyContent: 'center',
+  avatarBoxGap: {
     marginBottom: 6,
-    borderWidth: 1,
-    borderColor: 'rgba(0, 217, 255, 0.25)',
-  },
-  avatarBoxSelected: {
-    backgroundColor: Colors.green,
-    borderColor: Colors.green,
-  },
-  avatarText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 13,
-    fontWeight: '700',
-    color: Colors.textPrimary,
   },
   memberNameText: {
     fontFamily: Typography.family.body,
@@ -862,8 +869,9 @@ const styles = StyleSheet.create({
     borderColor: Colors.cyan,
   },
   methodIcon: {
-    fontSize: 16,
     marginRight: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   methodLabel: {
     fontFamily: Typography.family.body,

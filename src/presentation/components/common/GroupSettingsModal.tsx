@@ -9,10 +9,19 @@ import {
 } from 'react-native';
 import { Colors } from '../../../theme/Colors';
 import { Typography } from '../../../theme/Typography';
-import { SplitType, GroupVisibility } from '../../../domain/models/Group';
+import {
+  CURRENCIES,
+  CurrencyCode,
+  GroupVisibility,
+  PRESET_ICONS,
+  SplitType,
+} from '../../../domain/models/Group';
 import { SelectChip } from './SelectChip';
 import { ToggleRow } from './ToggleRow';
 import { Button } from './Button';
+import { GroupIcon } from './GroupIcon';
+
+const CURRENCY_LIST = Object.values(CURRENCIES);
 
 const SPLIT_METHODS: Array<{ type: SplitType; label: string }> = [
   { type: 'EQUAL', label: 'Equal' },
@@ -29,6 +38,10 @@ const VISIBILITY_OPTIONS: Array<{ type: GroupVisibility; label: string }> = [
 interface GroupSettingsModalProps {
   visible: boolean;
   onClose: () => void;
+  currency: CurrencyCode;
+  onChangeCurrency: (val: CurrencyCode) => void;
+  icon: string;
+  onChangeIcon: (val: string) => void;
   defaultSplitType: SplitType;
   onChangeDefaultSplitType: (val: SplitType) => void;
   simplifyDebts: boolean;
@@ -44,6 +57,10 @@ interface GroupSettingsModalProps {
 export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
   visible,
   onClose,
+  currency,
+  onChangeCurrency,
+  icon,
+  onChangeIcon,
   defaultSplitType,
   onChangeDefaultSplitType,
   simplifyDebts,
@@ -67,7 +84,9 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
           <View style={styles.header}>
             <View>
               <Text style={styles.title}>GROUP SETTINGS</Text>
-              <Text style={styles.subtitle}>DEFAULT SPLIT & PERMISSIONS</Text>
+              <Text style={styles.subtitle}>
+                CURRENCY, ICON & PERMISSIONS
+              </Text>
             </View>
             <TouchableOpacity
               onPress={onClose}
@@ -82,6 +101,48 @@ export const GroupSettingsModal: React.FC<GroupSettingsModalProps> = ({
             style={styles.scrollArea}
             showsVerticalScrollIndicator={false}
           >
+            {/* Currency Selector */}
+            <View style={styles.subSection}>
+              <Text style={styles.label}>CURRENCY</Text>
+              <View style={styles.chipsWrap}>
+                {CURRENCY_LIST.map((c) => (
+                  <SelectChip
+                    key={c.code}
+                    label={`${c.symbol} ${c.code}`}
+                    selected={currency === c.code}
+                    onPress={() => onChangeCurrency(c.code)}
+                  />
+                ))}
+              </View>
+            </View>
+
+            {/* Group Icon Selector */}
+            <View style={styles.subSection}>
+              <Text style={styles.label}>GROUP ICON</Text>
+              <View style={styles.iconGrid}>
+                {PRESET_ICONS.map((ic) => {
+                  const isSelected = icon === ic;
+                  return (
+                    <TouchableOpacity
+                      key={ic}
+                      style={[
+                        styles.iconOption,
+                        isSelected && styles.iconOptionSelected,
+                      ]}
+                      onPress={() => onChangeIcon(ic)}
+                      activeOpacity={0.75}
+                    >
+                      <GroupIcon
+                        icon={ic}
+                        size={22}
+                        color={isSelected ? Colors.cyan : Colors.textSecondary}
+                      />
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
             {/* Default Split Method */}
             <View style={styles.subSection}>
               <Text style={styles.label}>DEFAULT SPLIT METHOD</Text>
@@ -218,6 +279,30 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     marginTop: 4,
+  },
+  iconGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 4,
+  },
+  iconOption: {
+    width: 44,
+    height: 44,
+    borderRadius: 10,
+    backgroundColor: Colors.cardElevated,
+    borderColor: Colors.border,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconOptionSelected: {
+    borderColor: Colors.cyan,
+    backgroundColor: '#092536',
+    shadowColor: Colors.cyan,
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.3,
+    shadowRadius: 6,
   },
   doneBtn: {
     width: '100%',

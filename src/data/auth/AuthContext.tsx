@@ -92,6 +92,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       const idToken =
         signInResult.data?.idToken || (signInResult as any).idToken;
+      const googlePhoto =
+        signInResult.data?.user?.photo || (signInResult as any).user?.photo;
 
       if (!idToken) {
         throw new Error('Could not retrieve Google ID Token from Sign-In response');
@@ -108,6 +110,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         email: backendUser.email,
         avatar:
           backendUser.avatar ||
+          googlePhoto ||
           backendUser.name?.charAt(0).toUpperCase() ||
           'U',
       };
@@ -125,7 +128,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await SyncEngine.migrateGuestDataAndSync(
           resolvedId,
           profile.name,
-          profile.email
+          profile.email,
+          profile.avatar
         ).catch((syncErr) => {
           console.warn('Initial guest migration queued for retry:', syncErr);
         });

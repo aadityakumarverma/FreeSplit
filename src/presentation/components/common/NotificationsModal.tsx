@@ -11,6 +11,7 @@ import { Colors } from '../../../theme/Colors';
 import { Typography } from '../../../theme/Typography';
 import { useGroups } from '../../../data/groups/GroupContext';
 import { useExpenses } from '../../../data/expenses/ExpenseContext';
+import { AppIcon, AppIconName } from './AppIcon';
 
 interface NotificationsModalProps {
   visible: boolean;
@@ -24,7 +25,7 @@ interface NotificationItem {
   title: string;
   message: string;
   timeAgo: string;
-  icon: string;
+  icon: AppIconName;
   groupId?: string;
   read: boolean;
 }
@@ -48,7 +49,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
       title: 'OPTIMIZATION ENGINE ACTIVE',
       message: 'Min-Cash-Flow algorithm is active. Multi-party debts are simplified automatically.',
       timeAgo: 'SYSTEM',
-      icon: '⚡',
+      icon: 'bolt',
       read: !!readIds['sys-1'],
     });
 
@@ -68,7 +69,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
         title: isExpense ? 'EXPENSE RECORDED' : 'DEBT SETTLED',
         message: `${act.title} in "${act.groupName}" • ${act.currencySymbol}${act.amount.toFixed(2)} (${act.primaryParticipant})`,
         timeAgo: formattedDate,
-        icon: isExpense ? '🧾' : '💸',
+        icon: isExpense ? 'receipt' : 'transfer',
         groupId: act.groupId,
         read: !!readIds[`act-${act.id}`],
       });
@@ -80,7 +81,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
       title: 'ENCRYPTED LOCAL STORAGE',
       message: 'All your expense ledgers and member shares are stored securely on-device.',
       timeAgo: 'SYSTEM',
-      icon: '🛡️',
+      icon: 'shield',
       read: !!readIds['sys-security'],
     });
 
@@ -155,7 +156,11 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                   ]}
                 >
                   <View style={styles.iconBox}>
-                    <Text style={styles.itemIcon}>{item.icon}</Text>
+                    <AppIcon
+                      name={item.icon}
+                      size={18}
+                      color={item.type === 'SYSTEM' ? Colors.purple : Colors.cyan}
+                    />
                   </View>
                   <View style={styles.itemContent}>
                     <View style={styles.itemHeader}>
@@ -282,9 +287,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
-  },
-  itemIcon: {
-    fontSize: 16,
   },
   itemContent: {
     flex: 1,

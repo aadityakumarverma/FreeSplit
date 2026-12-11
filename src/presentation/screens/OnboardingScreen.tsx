@@ -9,7 +9,7 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
-import Svg, { Circle, Line } from 'react-native-svg';
+import { OrbitalNetworkSvg } from '../../assets/icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -303,47 +303,7 @@ const ScreenOneVisual = () => {
 
   return (
     <View style={styles.graphicBox}>
-      <Svg width={260} height={230} style={StyleSheet.absoluteFill}>
-        {/* Outer dashed guide circle */}
-        <Circle
-          cx={CX}
-          cy={CY}
-          r={90}
-          stroke="rgba(0, 217, 255, 0.12)"
-          strokeWidth={1}
-          fill="none"
-        />
-
-        {/* Inner subtle guide circle */}
-        <Circle
-          cx={CX}
-          cy={CY}
-          r={55}
-          stroke="rgba(0, 217, 255, 0.08)"
-          strokeWidth={0.8}
-          strokeDasharray="4 4"
-          fill="none"
-        />
-
-        {/* Radial dashed lines to satellites */}
-        {satellites.map((s, i) => (
-          <Line
-            key={i}
-            x1={CX}
-            y1={CY}
-            x2={s.x}
-            y2={s.y}
-            stroke="rgba(0, 217, 255, 0.22)"
-            strokeWidth={0.9}
-            strokeDasharray="3 3"
-          />
-        ))}
-
-        {/* Faint ambient micro-nodes */}
-        <Circle cx={100} cy={60} r={2} fill="#00F5A0" fillOpacity={0.6} />
-        <Circle cx={220} cy={65} r={1.5} fill="#7C3CFF" fillOpacity={0.5} />
-        <Circle cx={105} cy={140} r={2} fill="#00F5A0" fillOpacity={0.5} />
-      </Svg>
+      <OrbitalNetworkSvg style={StyleSheet.absoluteFill} />
 
       {/* Central Glowing Cyan Ring Core */}
       <View style={[styles.centerCoreWrapper, { left: CX - 22, top: CY - 22 }]}>

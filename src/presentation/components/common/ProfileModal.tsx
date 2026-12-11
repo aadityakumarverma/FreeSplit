@@ -17,6 +17,7 @@ import { useGroups } from '../../../data/groups/GroupContext';
 import { useExpenses } from '../../../data/expenses/ExpenseContext';
 import { useSync } from '../../../data/sync/SyncContext';
 import { GoogleIcon } from './GoogleIcon';
+import { UserAvatar } from './UserAvatar';
 
 interface ProfileModalProps {
   visible: boolean;
@@ -31,7 +32,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     useAuth();
   const { groups } = useGroups();
   const { getOverallMetrics } = useExpenses();
-  const { pendingCount, isOnline, isSyncing, syncNow } = useSync();
+  const { pendingCount } = useSync();
 
   const metrics = getOverallMetrics(groups);
 
@@ -65,12 +66,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
     isAuthenticated && user?.email
       ? user.email
       : 'Local Device Storage • Not backed up';
-  const displayAvatar =
-    isAuthenticated && user?.avatar
-      ? user.avatar.length > 2
-        ? displayName.charAt(0).toUpperCase()
-        : user.avatar
-      : 'G';
+  const displayAvatar = isAuthenticated ? user?.avatar : 'G';
 
   const isPos = metrics.netBalance > 0.009;
   const isNeg = metrics.netBalance < -0.009;
@@ -108,24 +104,22 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
           {/* User Info Card */}
           <HudCard elevated style={styles.userCard}>
             <View style={styles.avatarRow}>
-              <View style={styles.avatar}>
-                <Text style={styles.avatarText}>{displayAvatar}</Text>
-              </View>
+              <UserAvatar
+                avatar={displayAvatar}
+                name={displayName}
+                size={48}
+                color={Colors.cyan}
+                backgroundColor="rgba(0, 217, 255, 0.15)"
+                borderColor={Colors.cyan}
+                borderWidth={1.5}
+                style={styles.avatar}
+              />
               <View style={styles.userInfo}>
                 <Text style={styles.userName}>{displayName}</Text>
                 <Text style={styles.userEmail}>{displayEmail}</Text>
                 <View style={styles.statusBadgeWrapper}>
                   {isAuthenticated ? (
-                    <StatusBadge
-                      status={pendingCount > 0 ? 'pending' : 'synced'}
-                      label={
-                        pendingCount > 0
-                          ? `${pendingCount} PENDING SYNC`
-                          : isOnline
-                          ? 'VERIFIED & SYNCED'
-                          : 'VERIFIED (OFFLINE)'
-                      }
-                    />
+                    <StatusBadge status="synced" label="VERIFIED ACCOUNT" />
                   ) : (
                     <StatusBadge status="pending" label="GUEST // LOCAL ONLY" />
                   )}
@@ -171,26 +165,15 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             <Text style={styles.appInfoText}>Debt Optimization: Active</Text>
           </View>
 
-          {/* Auth / Sync Action Button */}
+          {/* Auth Action Button */}
           {isAuthenticated ? (
-            <View style={styles.authActionsCol}>
-              {pendingCount > 0 && isOnline && (
-                <Button
-                  title={isSyncing ? 'SYNCING...' : `SYNC ${pendingCount} PENDING`}
-                  variant="primary"
-                  size="default"
-                  loading={isSyncing}
-                  onPress={() => syncNow(true)}
-                />
-              )}
-              <Button
-                title="SIGN OUT"
-                variant="danger"
-                size="default"
-                onPress={handleSignOut}
-                style={styles.signOutBtn}
-              />
-            </View>
+            <Button
+              title="SIGN OUT"
+              variant="danger"
+              size="default"
+              onPress={handleSignOut}
+              style={styles.signOutBtn}
+            />
           ) : (
             <Button
               title="SIGN IN WITH GOOGLE TO SECURE DATA"
@@ -266,21 +249,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: 'rgba(0, 217, 255, 0.15)',
-    borderWidth: 1.5,
-    borderColor: Colors.cyan,
-    alignItems: 'center',
-    justifyContent: 'center',
     marginRight: 14,
-  },
-  avatarText: {
-    fontFamily: Typography.family.mono,
-    fontSize: 18,
-    fontWeight: '700',
-    color: Colors.cyan,
   },
   userInfo: {
     flex: 1,
@@ -367,8 +336,5 @@ const styles = StyleSheet.create({
   },
   signOutBtn: {
     width: '100%',
-  },
-  authActionsCol: {
-    gap: 8,
   },
 });
